@@ -4,6 +4,7 @@ import pygame
 import numpy as np
 
 class GridPacMan(gym.Env):
+    # Variables used in the arena grid
     I = 1 #wall
     o = 2 #pellet
     e = 3 #unreachable
@@ -11,7 +12,10 @@ class GridPacMan(gym.Env):
     n = 5 #untouchable
     P = 6 #pacbot
     v = 7 #visited
-    mapping =  np.rot90([[I,I,I,I,I,I,I,I,I,I,I,I,e,e,e,I,I,I,e,e,e,I,I,I,I,I,I,I,I,I,I], 
+
+    # grid containing the arena layout. It isn't in the right direction so rotation is needed.
+    mapping =  np.rot90([
+                [I,I,I,I,I,I,I,I,I,I,I,I,e,e,e,I,I,I,e,e,e,I,I,I,I,I,I,I,I,I,I], 
                 [I,o,o,o,o,I,I,O,o,o,o,I,e,e,e,I,v,I,e,e,e,I,o,o,o,o,o,O,o,o,I],
                 [I,o,I,I,o,I,I,o,I,I,o,I,e,e,e,I,v,I,e,e,e,I,o,I,I,o,I,I,I,o,I],
                 [I,o,I,I,o,o,o,o,I,I,o,I,e,e,e,I,v,I,e,e,e,I,o,I,I,o,I,I,I,o,I],
@@ -40,23 +44,26 @@ class GridPacMan(gym.Env):
                 [I,o,o,o,o,I,I,O,o,o,o,I,e,e,e,I,v,I,e,e,e,I,o,o,o,o,o,O,o,o,I],
                 [I,I,I,I,I,I,I,I,I,I,I,I,e,e,e,I,I,I,e,e,e,I,I,I,I,I,I,I,I,I,I]], k=2)
     
+    # defines all accepted render modes and setup the default render fps
     metadata = {"render_modes": ["human", "rgb_array"], "render_fps": 4}
 
     def __init__(self, render_mode=None) -> None:
-        self.width = len(GridPacMan.mapping) #width is larger
-        self.height = len(GridPacMan.mapping[0])
-        self.window_width = self.width * 20
-        self.window_height = self.height * 20
+        self.width = len(GridPacMan.mapping) # width in number of nodes
+        self.height = len(GridPacMan.mapping[0]) # height in number of nodes
+        self.window_width = self.width * 20 # width of window in pixels
+        self.window_height = self.height * 20 # height of window in pixels
 
+        # The data that the model will have access to when training
         self.observation_space = spaces.Dict(
             {
-                "agent": spaces.Box(0, self.width - 1, shape=(2,), dtype=int),
+                "agent": spaces.Box(0, self.width - 1, shape=(2,), dtype=int), #the position of the PacBot
                 "target": spaces.Box(0, self.width - 1, shape=(2,), dtype=int)
             }
         )
 
         self.action_space = spaces.Discrete(4)
 
+        # All the actions that the model can do at each step: Right, Up, Left, and Down
         self._action_to_direction = {
             0: np.array([1, 0]),
             1: np.array([0, 1]),
@@ -64,9 +71,11 @@ class GridPacMan(gym.Env):
             3: np.array([0, -1]),
         }
 
+        # check that the render mode used is within the possible ones defined in metadata
         assert render_mode is None or render_mode in self.metadata["render_modes"]
         self.render_mode = render_mode
 
+        # window and clock used for PyGame
         self.window = None
         self.clock = None
 
@@ -74,13 +83,15 @@ class GridPacMan(gym.Env):
         return {"agent": self._agent_location, "target": self._target_location}
     
     def _get_info(self):
-        return {"distance": np.linalg.norm(np.subtract(self._agent_location,self._target_location), ord=1)}
+        return {}
     
     def reset(self, seed=None, options=None):
         super().reset(seed=seed)
 
-        self._agent_location = (15, 10)
+        # fixed starting position
+        self._agent_location = (13, 17)
 
+        # ignore all parts about target, it'll be removed soon
         self._target_location = self._agent_location
         while np.array_equal(self._target_location, self._agent_location):
             self._target_location = (
@@ -100,16 +111,27 @@ class GridPacMan(gym.Env):
         direction = self._action_to_direction[action]
 
         new_pos = self._agent_location + direction
-        print(new_pos)
+
+        reward = 0
+        # validate the movement. Only allow if the PacBot is moving to an empty space or a space with pellet / powerup
+        # Also make sure the PacBot won't get out of the arena
         if(new_pos[0] <= self.width -1 and new_pos[0] >= 0 and new_pos[1] <= self.height -1 and new_pos[1] >= 0):
             if (GridPacMan.mapping[new_pos[0],new_pos[1]] == GridPacMan.o):
+                # if PacBot goes on a pellet, reward increases and mark the space as empty
                 GridPacMan.mapping[new_pos[0],new_pos[1]] = GridPacMan.v
                 self._agent_location = new_pos
-            if (GridPacMan.mapping[new_pos[0],new_pos[1]] == GridPacMan.O or GridPacMan.mapping[new_pos[0],new_pos[1]] == GridPacMan.v):
+                reward += 10 # reward in in-game points
+            if GridPacMan.mapping[new_pos[0],new_pos[1]] == GridPacMan.O:
+                # if PacBot goes on a powerup, reward increases and mark the space as empty
+                GridPacMan.mapping[new_pos[0],new_pos[1]] = GridPacMan.v
+                self._agent_location = new_pos
+                reward += 50 # reward in in-game points
+                # TODO: activate freightened mode
+            if GridPacMan.mapping[new_pos[0],new_pos[1]] == GridPacMan.v:
                 self._agent_location = new_pos
 
+        #ignore this termination sequence for now
         terminated = np.array_equal(self._agent_location, self._target_location)
-        reward = 1 if terminated else 0  # Binary sparse rewards
         observation = self._get_obs()
         info = self._get_info()
 
@@ -123,6 +145,7 @@ class GridPacMan(gym.Env):
             return self._render_frame()
         
     def _render_frame(self):
+        # renders the visualization under human mode
         if self.window is None and self.render_mode == "human":
             pygame.init()
             pygame.display.init()
@@ -130,17 +153,21 @@ class GridPacMan(gym.Env):
         if self.clock is None and self.render_mode == "human":
             self.clock = pygame.time.Clock()
 
+        # Create the main canvas and fill with black
         canvas = pygame.Surface((self.window_width, self.window_height))
         canvas.fill((0,0,0))
+        # Calculate the size of each node in pixels
         pix_square_size = (
             self.window_width / self.width,
             self.window_height / self.height
         )
 
+        # fill the arena based on the arena mapping array
         for i in range(0,self.width):
             for j in range(0,self.height):
                 match GridPacMan.mapping[i][j]:
                     case GridPacMan.I:
+                        # draw walls as blue squares
                         pygame.draw.rect(
                             canvas,
                             (31, 35, 105),
@@ -150,6 +177,7 @@ class GridPacMan(gym.Env):
                             ),
                         )
                     case GridPacMan.o:
+                        # draw pellets as orange circles
                         pygame.draw.circle(
                             canvas,
                             (245, 161, 66),
@@ -157,6 +185,7 @@ class GridPacMan(gym.Env):
                             pix_square_size[1] / 5,
                         )
                     case GridPacMan.v:
+                        # draw empty spaces as black squares, needed to overwrite the color of previous spaces after they have been traversed
                         pygame.draw.rect(
                             canvas,
                             (0, 0, 0),
@@ -167,7 +196,7 @@ class GridPacMan(gym.Env):
                         )
                     
 
-        # First we draw the target
+        # drawing the target, will be removed
         pygame.draw.rect(
             canvas,
             (255, 0, 0),
@@ -176,7 +205,7 @@ class GridPacMan(gym.Env):
                 pix_square_size[0], pix_square_size[1],
             ),
         )
-        # Now we draw the agent
+        # draw the PacBot as yellow circle
         pygame.draw.circle(
             canvas,
             (255, 255, 0),
@@ -204,5 +233,5 @@ class GridPacMan(gym.Env):
             pygame.quit()
 
 if __name__ == "__main__":
-    test = GridPacMan()
-    print(test.width, test.height)
+    # can be used for testing the class internally
+    pass
