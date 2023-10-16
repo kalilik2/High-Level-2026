@@ -11,7 +11,7 @@ class GridPacMan(gym.Env):
     n = 5 #untouchable
     P = 6 #pacbot
     v = 7 #visited
-    mapping =  [[I,I,I,I,I,I,I,I,I,I,I,I,e,e,e,I,I,I,e,e,e,I,I,I,I,I,I,I,I,I,I], 
+    mapping =  np.rot90([[I,I,I,I,I,I,I,I,I,I,I,I,e,e,e,I,I,I,e,e,e,I,I,I,I,I,I,I,I,I,I], 
                 [I,o,o,o,o,I,I,O,o,o,o,I,e,e,e,I,v,I,e,e,e,I,o,o,o,o,o,O,o,o,I],
                 [I,o,I,I,o,I,I,o,I,I,o,I,e,e,e,I,v,I,e,e,e,I,o,I,I,o,I,I,I,o,I],
                 [I,o,I,I,o,o,o,o,I,I,o,I,e,e,e,I,v,I,e,e,e,I,o,I,I,o,I,I,I,o,I],
@@ -38,18 +38,20 @@ class GridPacMan(gym.Env):
                 [I,o,I,I,o,o,o,o,I,I,o,I,e,e,e,I,v,I,e,e,e,I,o,I,I,o,I,I,I,o,I],
                 [I,o,I,I,o,I,I,o,I,I,o,I,e,e,e,I,v,I,e,e,e,I,o,I,I,o,I,I,I,o,I], 
                 [I,o,o,o,o,I,I,O,o,o,o,I,e,e,e,I,v,I,e,e,e,I,o,o,o,o,o,O,o,o,I],
-                [I,I,I,I,I,I,I,I,I,I,I,I,e,e,e,I,I,I,e,e,e,I,I,I,I,I,I,I,I,I,I]]
+                [I,I,I,I,I,I,I,I,I,I,I,I,e,e,e,I,I,I,e,e,e,I,I,I,I,I,I,I,I,I,I]], k=2)
     
     metadata = {"render_modes": ["human", "rgb_array"], "render_fps": 4}
 
     def __init__(self, render_mode=None) -> None:
-        self.size = 5
-        self.window_size = 500
+        self.width = len(GridPacMan.mapping) #width is larger
+        self.height = len(GridPacMan.mapping[0])
+        self.window_width = self.width * 20
+        self.window_height = self.height * 20
 
         self.observation_space = spaces.Dict(
             {
-                "agent": spaces.Box(0, self.size - 1, shape=(2,), dtype=int),
-                "target": spaces.Box(0, self.size - 1, shape=(2,), dtype=int)
+                "agent": spaces.Box(0, self.width - 1, shape=(2,), dtype=int),
+                "target": spaces.Box(0, self.width - 1, shape=(2,), dtype=int)
             }
         )
 
@@ -72,17 +74,18 @@ class GridPacMan(gym.Env):
         return {"agent": self._agent_location, "target": self._target_location}
     
     def _get_info(self):
-        return {"distance": np.linalg.norm(self._agent_location - self._target_location, ord=1)}
+        return {"distance": np.linalg.norm(np.subtract(self._agent_location,self._target_location), ord=1)}
     
     def reset(self, seed=None, options=None):
         super().reset(seed=seed)
 
-        self._agent_location = self.np_random.integers(0, self.size, size=2, dtype=int)
+        self._agent_location = (15, 10)
 
         self._target_location = self._agent_location
         while np.array_equal(self._target_location, self._agent_location):
-            self._target_location = self.np_random.integers(
-                0, self.size, size=2, dtype=int
+            self._target_location = (
+                self.np_random.integers(0,self.width, dtype=int),
+                self.np_random.integers(0,self.height, dtype=int)
             )
 
         observation = self._get_obs()
@@ -96,9 +99,14 @@ class GridPacMan(gym.Env):
     def step(self, action):
         direction = self._action_to_direction[action]
 
-        self._agent_location = np.clip(
-            self._agent_location + direction, 0, self.size - 1
-        )
+        new_pos = self._agent_location + direction
+        print(new_pos)
+        if(new_pos[0] <= self.width -1 and new_pos[0] >= 0 and new_pos[1] <= self.height -1 and new_pos[1] >= 0):
+            if (GridPacMan.mapping[new_pos[0],new_pos[1]] == GridPacMan.o):
+                GridPacMan.mapping[new_pos[0],new_pos[1]] = GridPacMan.v
+                self._agent_location = new_pos
+            if (GridPacMan.mapping[new_pos[0],new_pos[1]] == GridPacMan.O or GridPacMan.mapping[new_pos[0],new_pos[1]] == GridPacMan.v):
+                self._agent_location = new_pos
 
         terminated = np.array_equal(self._agent_location, self._target_location)
         reward = 1 if terminated else 0  # Binary sparse rewards
@@ -118,49 +126,63 @@ class GridPacMan(gym.Env):
         if self.window is None and self.render_mode == "human":
             pygame.init()
             pygame.display.init()
-            self.window = pygame.display.set_mode((self.window_size, self.window_size))
+            self.window = pygame.display.set_mode((self.window_width, self.window_height))
         if self.clock is None and self.render_mode == "human":
             self.clock = pygame.time.Clock()
 
-        canvas = pygame.Surface((self.window_size, self.window_size))
-        canvas.fill((255, 255, 255))
+        canvas = pygame.Surface((self.window_width, self.window_height))
+        canvas.fill((0,0,0))
         pix_square_size = (
-            self.window_size / self.size
-        ) 
+            self.window_width / self.width,
+            self.window_height / self.height
+        )
+
+        for i in range(0,self.width):
+            for j in range(0,self.height):
+                match GridPacMan.mapping[i][j]:
+                    case GridPacMan.I:
+                        pygame.draw.rect(
+                            canvas,
+                            (31, 35, 105),
+                            pygame.Rect(
+                                (pix_square_size[1] * i, pix_square_size[0] * j),
+                                (pix_square_size[1], pix_square_size[0]),
+                            ),
+                        )
+                    case GridPacMan.o:
+                        pygame.draw.circle(
+                            canvas,
+                            (245, 161, 66),
+                            (pix_square_size[1] * (i+0.5), pix_square_size[0] * (j+0.5)),
+                            pix_square_size[1] / 5,
+                        )
+                    case GridPacMan.v:
+                        pygame.draw.rect(
+                            canvas,
+                            (0, 0, 0),
+                            pygame.Rect(
+                                (pix_square_size[1] * i, pix_square_size[0] * j),
+                                (pix_square_size[1], pix_square_size[0]),
+                            ),
+                        )
+                    
 
         # First we draw the target
         pygame.draw.rect(
             canvas,
             (255, 0, 0),
             pygame.Rect(
-                pix_square_size * self._target_location,
-                (pix_square_size, pix_square_size),
+                pix_square_size[0] * self._target_location[0], pix_square_size[1] * self._target_location[1],
+                pix_square_size[0], pix_square_size[1],
             ),
         )
         # Now we draw the agent
         pygame.draw.circle(
             canvas,
             (255, 255, 0),
-            (self._agent_location + 0.5) * pix_square_size,
-            pix_square_size / 3,
+            ((self._agent_location[0] + 0.5) * pix_square_size[0], (self._agent_location[1] + 0.5) * pix_square_size[1]),
+            pix_square_size[1] / 3,
         )
-
-        # Finally, add some gridlines
-        for x in range(self.size + 1):
-            pygame.draw.line(
-                canvas,
-                0,
-                (0, pix_square_size * x),
-                (self.window_size, pix_square_size * x),
-                width=3,
-            )
-            pygame.draw.line(
-                canvas,
-                0,
-                (pix_square_size * x, 0),
-                (pix_square_size * x, self.window_size),
-                width=3,
-            )
 
         if self.render_mode == "human":
             # The following line copies our drawings from `canvas` to the visible window
@@ -180,3 +202,7 @@ class GridPacMan(gym.Env):
         if self.window is not None:
             pygame.display.quit()
             pygame.quit()
+
+if __name__ == "__main__":
+    test = GridPacMan()
+    print(test.width, test.height)
