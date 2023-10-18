@@ -3,6 +3,7 @@ High Level Projects
 
 ## 2 Difference Projects
 ML -> Using machine learning to reproduce the predictions of the previous year's algorithm
+
 RL -> Using reinforcement learning to learn how the pacbot should play the game from scratch
 
 # Setup
@@ -10,10 +11,13 @@ RL -> Using reinforcement learning to learn how the pacbot should play the game 
 2. pip install gym
 3. pip install pygame
 4. pip install numpy
+
 (currently optional steps: the code for the model isn't added yet, but will be needed later)
+
 5. install pytorch based on the instructions here: https://pytorch.org/get-started/locally/
 6. pip install torchrl
 7. pip install tensordict
+
 now you can run the files normally
 
 ## Resources
