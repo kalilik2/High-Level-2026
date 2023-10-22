@@ -1,9 +1,20 @@
+import math
+
 class Ghost():
     
     RED = 0
     BLUE = 1
     PINK = 2
     ORANGE = 3
+
+    WALL = 1
+
+    direction = {
+        'right': [1, 0], 
+        'down': [0, 1], 
+        'left': [-1, 0], 
+        'up': [0, -1], 
+    }
 
     colors = [RED, BLUE, PINK, ORANGE]
 
@@ -13,21 +24,23 @@ class Ghost():
 
     states = [Frightened, Chase, Scatter]
 
-    def __init__(self, color) -> None:
+    def __init__(self, color, mapping) -> None:
         assert color in Ghost.colors
         self.color = color
-        self.position = (0,0)
+        self.position = [0,0]
         self.state = Ghost.Chase
+        self.mapping = mapping
+        self.last_move = [0,0]
         
         match self.color:
             case Ghost.RED:
-                self.position = (0,0) #TODO: determine correct position for each ghost
+                self.position = [0,0] #TODO: determine correct position for each ghost
             case Ghost.BLUE:
-                self.position = (0,0) #TODO: determine correct position for each ghost
+                self.position = [0,0] #TODO: determine correct position for each ghost
             case Ghost.PINK:
-                self.position = (0,0) #TODO: determine correct position for each ghost
+                self.position = [0,0] #TODO: determine correct position for each ghost
             case Ghost.ORANGE:
-                self.position = (0,0) #TODO: determine correct position for each ghost
+                self.position = [0,0] #TODO: determine correct position for each ghost
     
     def next_pos(self, pac_pos):
         if (self.state == Ghost.Frightened):
@@ -64,3 +77,26 @@ class Ghost():
     def set_state(self, state):
         assert state in Ghost.states
         self.state = state
+
+    def get_move_based_on_target(self, target):
+        possible_moves = self.get_possible_moves()
+        reverse = [-self.last_move[0], -self.last_move[1]]
+        for move in possible_moves:
+            if move == reverse:
+                possible_moves = possible_moves.remove(move)
+        best_move = possible_moves[0]
+        best_dist = self.euclidian_dist(target, self.position + possible_moves[0])
+        for move in possible_moves:
+            if self.euclidian_dist(target, self.position + move) < best_dist:
+                best_move = move
+        return best_move
+
+    def get_possible_moves(self):
+        possible_moves = []
+        for key in Ghost.direction.keys:
+            new_pos = self.position + Ghost.direction[key]
+            if self.mapping[new_pos[0]][new_pos[1]] != Ghost.WALL:
+                possible_moves += key
+
+    def euclidian_dist(a,b):
+        return math.sqrt((a[0]-b[0])**2 + (a[1] - b[1])**2)
