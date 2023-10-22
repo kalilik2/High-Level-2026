@@ -65,10 +65,10 @@ class GridPacMan(gym.Env):
 
         # All the actions that the model can do at each step: Right, Up, Left, and Down
         self._action_to_direction = {
-            0: np.array([1, 0]),
-            1: np.array([0, 1]),
-            2: np.array([-1, 0]),
-            3: np.array([0, -1]),
+            0: np.array([1, 0]), #right
+            1: np.array([0, 1]), #down
+            2: np.array([-1, 0]), #left
+            3: np.array([0, -1]), #up
         }
 
         # check that the render mode used is within the possible ones defined in metadata
@@ -92,12 +92,7 @@ class GridPacMan(gym.Env):
         self._agent_location = (13, 17)
 
         # ignore all parts about target, it'll be removed soon
-        self._target_location = self._agent_location
-        while np.array_equal(self._target_location, self._agent_location):
-            self._target_location = (
-                self.np_random.integers(0,self.width, dtype=int),
-                self.np_random.integers(0,self.height, dtype=int)
-            )
+        self._target_location = (0,0)
 
         observation = self._get_obs()
         info = self._get_info()
