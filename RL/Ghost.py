@@ -61,6 +61,7 @@ class Ghost():
                     pass #TODO: determine correct algorithm for each ghost
                 case Ghost.PINK:
                     pass #TODO: determine correct algorithm for each ghost
+                    return self.get_next_chase_pink_position(self, pac_pos)
                 case Ghost.ORANGE:
                     pass #TODO: determine correct algorithm for each ghost
         if (self.state == Ghost.Scatter):
@@ -71,8 +72,31 @@ class Ghost():
                     pass #TODO: determine correct algorithm for each ghost
                 case Ghost.PINK:
                     pass #TODO: determine correct algorithm for each ghost
+                    return self.get_next_scatter_pink_position(self)
                 case Ghost.ORANGE:
                     pass #TODO: determine correct algorithm for each ghost
+
+    def get_next_chase_pink_position(self, pac_pos):
+        if (self.direction == [1, 0]):
+            self._target_location = pac_pos + [4, 0]
+        elif (self.direction == [0, 1]):
+            self._target_location = pac_pos + [0, 4]
+        elif (self.direction == [-1, 0]):
+            self._target_location = pac_pos + [-4, 0]
+        elif (self.direction == [0, -1]):
+            self._target_location = pac_pos + [0, -4]
+
+    def get_next_scatter_pink_position(self):
+        while (self.state == Ghost.Scatter):
+            self._target_location = [0,0]
+            if (self._target_location == [0,0]):
+                self._target_location += [0,4]
+            if (self._target_location == [0,4]):
+                self._target_location += [5,0]
+            if (self._target_location == [5,4]):
+                self._target_location += [0,-4]
+            if (self._target_location == [5,0]):
+                self._target_location += [-5,0]
 
     def set_state(self, state):
         assert state in Ghost.states
