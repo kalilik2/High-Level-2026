@@ -2,6 +2,7 @@ import gym
 from gym import spaces
 import pygame
 import numpy as np
+import Ghost
 
 class GridPacMan(gym.Env):
     # Variables used in the arena grid
@@ -57,7 +58,6 @@ class GridPacMan(gym.Env):
         self.observation_space = spaces.Dict(
             {
                 "agent": spaces.Box(0, self.width - 1, shape=(2,), dtype=int), #the position of the PacBot
-                "target": spaces.Box(0, self.width - 1, shape=(2,), dtype=int)
             }
         )
 
@@ -79,8 +79,17 @@ class GridPacMan(gym.Env):
         self.window = None
         self.clock = None
 
+        pix_square_size = (
+            self.window_width / self.width,
+            self.window_height / self.height
+        )
+
+        self.pink_ghost = Ghost.Ghost(Ghost.Ghost.PINK, GridPacMan.mapping, pix_square_size)
+        self.pink_ghost.set_state(Ghost.Ghost.Scatter)
+
+
     def _get_obs(self):
-        return {"agent": self._agent_location, "target": self._target_location}
+        return {"agent": self._agent_location,}
     
     def _get_info(self):
         return {}
@@ -89,10 +98,7 @@ class GridPacMan(gym.Env):
         super().reset(seed=seed)
 
         # fixed starting position
-        self._agent_location = (13, 17)
-
-        # ignore all parts about target, it'll be removed soon
-        self._target_location = (0,0)
+        self._agent_location = [13, 17]
 
         observation = self._get_obs()
         info = self._get_info()
@@ -125,8 +131,13 @@ class GridPacMan(gym.Env):
             if GridPacMan.mapping[new_pos[0],new_pos[1]] == GridPacMan.v:
                 self._agent_location = new_pos
 
-        #ignore this termination sequence for now
-        terminated = np.array_equal(self._agent_location, self._target_location)
+        pink_move = self.pink_ghost.get_move_based_on_target(self.pink_ghost.next_pos(self._agent_location))
+        self.pink_ghost.move(pink_move)
+
+        if (self.pink_ghost.position == [1,1]):
+            self.pink_ghost.set_state(Ghost.Ghost.Chase)
+
+        terminated = False
         observation = self._get_obs()
         info = self._get_info()
 
@@ -190,22 +201,19 @@ class GridPacMan(gym.Env):
                             ),
                         )
                     
-
-        # drawing the target, will be removed
-        pygame.draw.rect(
-            canvas,
-            (255, 0, 0),
-            pygame.Rect(
-                pix_square_size[0] * self._target_location[0], pix_square_size[1] * self._target_location[1],
-                pix_square_size[0], pix_square_size[1],
-            ),
-        )
         # draw the PacBot as yellow circle
         pygame.draw.circle(
             canvas,
             (255, 255, 0),
             ((self._agent_location[0] + 0.5) * pix_square_size[0], (self._agent_location[1] + 0.5) * pix_square_size[1]),
             pix_square_size[1] / 3,
+        )
+
+        # draw the ghosts
+        pygame.draw.rect(
+            canvas,
+            (255, 184, 255),
+            self.pink_ghost.render_obj
         )
 
         if self.render_mode == "human":

@@ -1,4 +1,5 @@
 import math
+import pygame
 
 class Ghost():
     
@@ -24,13 +25,15 @@ class Ghost():
 
     states = [Frightened, Chase, Scatter]
 
-    def __init__(self, color, mapping) -> None:
+    def __init__(self, color, mapping, pix_square_size) -> None:
         assert color in Ghost.colors
         self.color = color
         self.position = [0,0]
         self.state = Ghost.Chase
         self.mapping = mapping
-        self.last_move = [0,0]
+        self.last_move = Ghost.direction['up']
+        self.render_obj = None
+        self.pix_square_size = pix_square_size
         
         match self.color:
             case Ghost.RED:
@@ -38,7 +41,11 @@ class Ghost():
             case Ghost.BLUE:
                 self.position = [0,0] #TODO: determine correct position for each ghost
             case Ghost.PINK:
-                self.position = [0,0] #TODO: determine correct position for each ghost
+                self.position = [14,14] #TODO: determine correct position for each ghost
+                self.render_obj = pygame.Rect(
+                    (pix_square_size[1] * self.position[0], pix_square_size[0] * self.position[1]),
+                    (pix_square_size[1], pix_square_size[0]),
+                )
             case Ghost.ORANGE:
                 self.position = [0,0] #TODO: determine correct position for each ghost
     
@@ -60,8 +67,7 @@ class Ghost():
                 case Ghost.BLUE:
                     pass #TODO: determine correct algorithm for each ghost
                 case Ghost.PINK:
-                    pass #TODO: determine correct algorithm for each ghost
-                    return self.get_next_chase_pink_position(self, pac_pos)
+                    return self.get_next_chase_pink_position(pac_pos)
                 case Ghost.ORANGE:
                     pass #TODO: determine correct algorithm for each ghost
         if (self.state == Ghost.Scatter):
@@ -71,32 +77,31 @@ class Ghost():
                 case Ghost.BLUE:
                     pass #TODO: determine correct algorithm for each ghost
                 case Ghost.PINK:
-                    pass #TODO: determine correct algorithm for each ghost
-                    return self.get_next_scatter_pink_position(self)
+                    return self.get_next_scatter_pink_position()
                 case Ghost.ORANGE:
                     pass #TODO: determine correct algorithm for each ghost
 
     def get_next_chase_pink_position(self, pac_pos):
-        if (self.direction == [1, 0]):
-            self._target_location = pac_pos + [4, 0]
-        elif (self.direction == [0, 1]):
-            self._target_location = pac_pos + [0, 4]
-        elif (self.direction == [-1, 0]):
-            self._target_location = pac_pos + [-4, 0]
-        elif (self.direction == [0, -1]):
-            self._target_location = pac_pos + [0, -4]
+        if (self.last_move == [1, 0]):
+            return self.coor_sum(pac_pos,[4, 0]) #TODO: check if the position is opposite to original example
+        elif (self.last_move == [0, 1]):
+            return self.coor_sum(pac_pos,[0, 4])
+        elif (self.last_move == [-1, 0]):
+            return self.coor_sum(pac_pos,[-4, 0])
+        elif (self.last_move == [0, -1]):
+            return self.coor_sum(pac_pos,[0, -4])
 
     def get_next_scatter_pink_position(self):
-        while (self.state == Ghost.Scatter):
-            self._target_location = [0,0]
-            if (self._target_location == [0,0]):
-                self._target_location += [0,4]
-            if (self._target_location == [0,4]):
-                self._target_location += [5,0]
-            if (self._target_location == [5,4]):
-                self._target_location += [0,-4]
-            if (self._target_location == [5,0]):
-                self._target_location += [-5,0]
+        scatter_location = [0,0]
+        if (self.position == [0,0]):
+            scatter_location = [0,4]
+        if (self.position == [0,4]):
+            scatter_location = [5,4]
+        if (self.position == [5,4]):
+            scatter_location = [5,0]
+        if (self.position == [5,0]):
+            scatter_location = [0,0]
+        return scatter_location
 
     def set_state(self, state):
         assert state in Ghost.states
@@ -107,20 +112,39 @@ class Ghost():
         reverse = [-self.last_move[0], -self.last_move[1]]
         for move in possible_moves:
             if move == reverse:
-                possible_moves = possible_moves.remove(move)
+                possible_moves.remove(move)
         best_move = possible_moves[0]
-        best_dist = self.euclidian_dist(target, self.position + possible_moves[0])
+        best_dist = self.euclidian_dist(target, self.coor_sum(self.position,possible_moves[0]))
         for move in possible_moves:
-            if self.euclidian_dist(target, self.position + move) < best_dist:
+            if self.euclidian_dist(target, self.coor_sum(self.position, move)) < best_dist:
                 best_move = move
         return best_move
 
     def get_possible_moves(self):
         possible_moves = []
-        for key in Ghost.direction.keys:
-            new_pos = self.position + Ghost.direction[key]
+        for key in Ghost.direction:
+            new_pos = self.coor_sum(self.position, Ghost.direction[key])
             if self.mapping[new_pos[0]][new_pos[1]] != Ghost.WALL:
-                possible_moves += key
+                possible_moves.append(key)
+        result = []
+        for key in possible_moves:
+            result.append(Ghost.direction[key])
+        return result
 
-    def euclidian_dist(a,b):
+    def euclidian_dist(self,a,b):
         return math.sqrt((a[0]-b[0])**2 + (a[1] - b[1])**2)
+    
+    def move(self, mv):
+        self.position = self.coor_sum(self.position,mv)
+        self.last_move = mv
+        self.render_obj = pygame.Rect(
+                    (self.pix_square_size[1] * self.position[0], self.pix_square_size[0] * self.position[1]),
+                    (self.pix_square_size[1], self.pix_square_size[0]),
+                )
+    
+    def coor_sum(self,a = [],b = []):
+        return [a[0]+b[0],a[1]+b[1]]
+    
+
+if __name__ == "__main__":
+    pass

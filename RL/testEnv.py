@@ -17,4 +17,4 @@ while not is_done:                        # Loop until game ends
     action = env.action_space.sample()
     new_space, reward, is_done, state, info = env.step(action)
     env.render()
-env.close()   
+env.close()
