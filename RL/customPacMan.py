@@ -96,7 +96,7 @@ class GridPacMan(gym.Env):
         self.orange_ghost = Ghost.Ghost(Ghost.Ghost.ORANGE, GridPacMan.mapping, pix_square_size)
         self.orange_ghost.set_state(Ghost.Ghost.Scatter)
 
-        self.ghosts = [self.pink_ghost, self.red_ghost, self.blue_ghost]
+        self.ghosts = [self.pink_ghost, self.red_ghost, self.blue_ghost, self.orange_ghost]
 
 
     def _get_obs(self):
@@ -256,7 +256,6 @@ class GridPacMan(gym.Env):
             self.red_ghost.render_obj
         )
 
-
         if self.render_mode == "human":
             # The following line copies our drawings from `canvas` to the visible window
             self.window.blit(canvas, canvas.get_rect())
@@ -278,4 +277,5 @@ class GridPacMan(gym.Env):
 
 if __name__ == "__main__":
     # can be used for testing the class internally
-    pass
+    for row in GridPacMan.mapping:
+        print(row)
