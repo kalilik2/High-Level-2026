@@ -162,15 +162,23 @@ class Ghost():
         return scatter_location
     
     def get_next_scatter_orange_position(self):
-        scatter_location = [0,20]
-        if (self.position == [0,20]):
-            scatter_location = [0,25]
-        if (self.position == [0,25]):
-            scatter_location = [3,25]
-        if (self.position == [3,25]):
-            scatter_location = [3,20]
-        if (self.position == [3,20]):
-            scatter_location = [0,20]
+        scatter_location = [1,30]
+        if (self.position == [1,30]):
+            scatter_location = [12,30]
+        if (self.position == [12,30]):
+            scatter_location = [12,27]
+        if (self.position == [12,27]):
+            scatter_location = [9,27]
+        if (self.position == [9,27]):
+            scatter_location = [9,24]
+        if (self.position == [9,24]):
+            scatter_location = [6,24]
+        if (self.position == [6,24]):
+            scatter_location = [6,27]
+        if (self.position == [6,27]):
+            scatter_location = [1,27]
+        if (self.position == [1,27]):
+            scatter_location = [1,30]
         return scatter_location
 
     def set_state(self, state):
