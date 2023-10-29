@@ -85,8 +85,7 @@ class Ghost():
         return self.coor_sum(pac_pos,[0, 0])
     
     def get_next_chase_blue_position(self, pac_pos):
-        red_pos = 0
-        return 2*self.coor_minus(pac_pos,red_pos) 
+        return 2*self.coor_minus(pac_pos,self.position) 
     
     def get_next_chase_pink_position(self, pac_pos):
         if (self.last_move == [1, 0]):
@@ -99,22 +98,21 @@ class Ghost():
             return self.coor_sum(pac_pos,[0, -4])
         
     def get_next_chase_orange_position(self, pac_pos):
-        orange_pos = 0
         if (self.coor_minus() >= [8, 8]):
-            return self.coor_sum(pac_pos, orange_pos)
+            return self.coor_sum(pac_pos, self.position)
         elif (self.coor_minus() <= [8, 8]):
             return self.get_next_scatter_orange_position()
 
     def get_next_scatter_red_position(self):
-        scatter_location = [30,0]
-        if (self.position == [30,0]):
-            scatter_location = [30,4]
-        if (self.position == [30,4]):
-            scatter_location = [25,4]
-        if (self.position == [25,4]):
-            scatter_location = [25,0]
-        if (self.position == [25,0]):
-            scatter_location = [30,0]
+        scatter_location = [26,1]
+        if (self.position == [26,1]):
+            scatter_location = [26,5]
+        if (self.position == [26,5]):
+            scatter_location = [21,5]
+        if (self.position == [21,5]):
+            scatter_location = [21,1]
+        if (self.position == [21,1]):
+            scatter_location = [26,1]
         return scatter_location
     
     def get_next_scatter_blue_position(self):
@@ -130,15 +128,15 @@ class Ghost():
         return scatter_location
     
     def get_next_scatter_pink_position(self):
-        scatter_location = [0,0]
-        if (self.position == [0,0]):
-            scatter_location = [0,4]
-        if (self.position == [0,4]):
-            scatter_location = [5,4]
-        if (self.position == [5,4]):
-            scatter_location = [5,0]
-        if (self.position == [5,0]):
-            scatter_location = [0,0]
+        scatter_location = [1,1]
+        if (self.position == [1,1]):
+            scatter_location = [1,6]
+        if (self.position == [1,6]):
+            scatter_location = [5,6]
+        if (self.position == [5,6]):
+            scatter_location = [5,1]
+        if (self.position == [5,1]):
+            scatter_location = [1,1]
         return scatter_location
     
     def get_next_scatter_orange_position(self):
