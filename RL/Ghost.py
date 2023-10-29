@@ -116,15 +116,23 @@ class Ghost():
         return scatter_location
     
     def get_next_scatter_blue_position(self):
-        scatter_location = [29,25]
-        if (self.position == [29,25]):
-            scatter_location = [25,25]
-        if (self.position == [25,25]):
-            scatter_location = [25,20]
-        if (self.position == [25,20]):
-            scatter_location = [29,20]
-        if (self.position == [29,20]):
-            scatter_location = [29,25]
+        scatter_location = [30,26]
+        if (self.position == [30,26]):
+            scatter_location = [30,15]
+        if (self.position == [30,15]):
+            scatter_location = [27,15]
+        if (self.position == [27,15]):
+            scatter_location = [27,18]
+        if (self.position == [27,18]):
+            scatter_location = [24,18]
+        if (self.position == [24,18]):
+            scatter_location = [24,21]
+        if (self.position == [24,21]):
+            scatter_location = [27,21]
+        if (self.position == [27,21]):
+            scatter_location = [27,26]
+        if (self.position == [27,26]):
+            scatter_location = [30,26]
         return scatter_location
     
     def get_next_scatter_pink_position(self):
