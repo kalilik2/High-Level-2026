@@ -9,6 +9,7 @@ class Ghost():
     ORANGE = 3
 
     WALL = 1
+    UNTOUCHABLE = 5
 
     direction = {
         'right': [1, 0], 
@@ -37,9 +38,17 @@ class Ghost():
         
         match self.color:
             case Ghost.RED:
-                self.position = [0,0] #TODO: determine correct position for each ghost
+                self.position = [13,12] #TODO: determine correct position for each ghost
+                self.render_obj = pygame.Rect(
+                    (pix_square_size[1] * self.position[0], pix_square_size[0] * self.position[1]),
+                    (pix_square_size[1], pix_square_size[0]),
+                )
             case Ghost.BLUE:
-                self.position = [0,0] #TODO: determine correct position for each ghost
+                self.position = [14,12] #TODO: determine correct position for each ghost
+                self.render_obj = pygame.Rect(
+                    (pix_square_size[1] * self.position[0], pix_square_size[0] * self.position[1]),
+                    (pix_square_size[1], pix_square_size[0]),
+                )
             case Ghost.PINK:
                 self.position = [14,14] #TODO: determine correct position for each ghost
                 self.render_obj = pygame.Rect(
@@ -47,7 +56,11 @@ class Ghost():
                     (pix_square_size[1], pix_square_size[0]),
                 )
             case Ghost.ORANGE:
-                self.position = [0,0] #TODO: determine correct position for each ghost
+                self.position = [14,14] #TODO: determine correct position for each ghost
+                self.render_obj = pygame.Rect(
+                    (pix_square_size[1] * self.position[0], pix_square_size[0] * self.position[1]),
+                    (pix_square_size[1], pix_square_size[0]),
+                )
     
     def next_pos(self, pac_pos):
         if (self.state == Ghost.Frightened):
@@ -75,7 +88,7 @@ class Ghost():
                 case Ghost.RED:
                     return self.get_next_scatter_red_position()
                 case Ghost.BLUE:
-                    return self.get_next_scatter_pink_position()
+                    return self.get_next_scatter_blue_position()
                 case Ghost.PINK:
                     return self.get_next_scatter_pink_position()
                 case Ghost.ORANGE:
@@ -85,7 +98,7 @@ class Ghost():
         return self.coor_sum(pac_pos,[0, 0])
     
     def get_next_chase_blue_position(self, pac_pos):
-        return 2*self.coor_minus(pac_pos,self.position) 
+        return [2*self.coor_minus(pac_pos,self.position)[0],2*self.coor_minus(pac_pos,self.position)[1]]
     
     def get_next_chase_pink_position(self, pac_pos):
         if (self.last_move == [1, 0]):
@@ -98,9 +111,10 @@ class Ghost():
             return self.coor_sum(pac_pos,[0, -4])
         
     def get_next_chase_orange_position(self, pac_pos):
-        if (self.coor_minus() >= [8, 8]):
+        diff = self.coor_minus(pac_pos,self.position)
+        if (diff[0] >= 8 and diff[1] >= 8):
             return self.coor_sum(pac_pos, self.position)
-        elif (self.coor_minus() <= [8, 8]):
+        else:
             return self.get_next_scatter_orange_position()
 
     def get_next_scatter_red_position(self):
@@ -181,6 +195,8 @@ class Ghost():
         for key in Ghost.direction:
             new_pos = self.coor_sum(self.position, Ghost.direction[key])
             if self.mapping[new_pos[0]][new_pos[1]] != Ghost.WALL:
+                if self.state != Ghost.Scatter and self.mapping[new_pos[0]][new_pos[1]] == Ghost.UNTOUCHABLE:
+                    continue
                 possible_moves.append(key)
         result = []
         for key in possible_moves:

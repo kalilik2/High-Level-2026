@@ -21,7 +21,7 @@ class GridPacMan(gym.Env):
                 [I,o,I,I,o,I,I,o,I,I,o,I,e,e,e,I,v,I,e,e,e,I,o,I,I,o,I,I,I,o,I],
                 [I,o,I,I,o,o,o,o,I,I,o,I,e,e,e,I,v,I,e,e,e,I,o,I,I,o,I,I,I,o,I],
                 [I,o,I,I,o,I,I,I,I,I,o,I,e,e,e,I,v,I,e,e,e,I,o,I,I,o,I,I,I,o,I],
-                [I,o,I,I,o,I,I,I,I,I,o,I,I,I,I,I,v,I,I,I,I,I,o,I,I,o,I,I,I,o,I], 
+                [I,o,I,I,o,I,I,I,I,I,o,I,I,I,I,I,I,I,I,I,I,I,o,I,I,o,I,I,I,o,I], 
                 [I,o,I,I,o,o,o,o,o,o,o,o,o,o,o,o,o,o,o,o,o,o,o,o,o,o,o,o,o,o,I],
                 [I,o,I,I,I,I,I,o,I,I,o,I,I,I,I,I,v,I,I,I,I,I,I,I,I,o,I,I,I,o,I],
                 [I,o,I,I,I,I,I,o,I,I,o,I,I,I,I,I,v,I,I,I,I,I,I,I,I,o,I,I,I,o,I],
@@ -38,7 +38,7 @@ class GridPacMan(gym.Env):
                 [I,o,I,I,I,I,I,o,I,I,o,I,I,I,I,I,v,I,I,I,I,I,I,I,I,o,I,I,I,o,I],
                 [I,o,I,I,I,I,I,o,I,I,o,I,I,I,I,I,v,I,I,I,I,I,I,I,I,o,I,I,I,o,I], 
                 [I,o,I,I,o,o,o,o,o,o,o,o,o,o,o,o,o,o,o,o,o,o,o,o,o,o,o,o,o,o,I],
-                [I,o,I,I,o,I,I,I,I,I,o,I,I,I,I,I,v,I,I,I,I,I,o,I,I,o,I,I,I,o,I],
+                [I,o,I,I,o,I,I,I,I,I,o,I,I,I,I,I,I,I,I,I,I,I,o,I,I,o,I,I,I,o,I],
                 [I,o,I,I,o,I,I,I,I,I,o,I,e,e,e,I,v,I,e,e,e,I,o,I,I,o,I,I,I,o,I],
                 [I,o,I,I,o,o,o,o,I,I,o,I,e,e,e,I,v,I,e,e,e,I,o,I,I,o,I,I,I,o,I],
                 [I,o,I,I,o,I,I,o,I,I,o,I,e,e,e,I,v,I,e,e,e,I,o,I,I,o,I,I,I,o,I], 
@@ -87,6 +87,17 @@ class GridPacMan(gym.Env):
         self.pink_ghost = Ghost.Ghost(Ghost.Ghost.PINK, GridPacMan.mapping, pix_square_size)
         self.pink_ghost.set_state(Ghost.Ghost.Scatter)
 
+        self.blue_ghost = Ghost.Ghost(Ghost.Ghost.BLUE, GridPacMan.mapping, pix_square_size)
+        self.blue_ghost.set_state(Ghost.Ghost.Scatter)
+
+        self.red_ghost = Ghost.Ghost(Ghost.Ghost.RED, GridPacMan.mapping, pix_square_size)
+        self.red_ghost.set_state(Ghost.Ghost.Scatter)
+
+        self.orange_ghost = Ghost.Ghost(Ghost.Ghost.ORANGE, GridPacMan.mapping, pix_square_size)
+        self.orange_ghost.set_state(Ghost.Ghost.Scatter)
+
+        self.ghosts = [self.pink_ghost, self.red_ghost, self.blue_ghost]
+
 
     def _get_obs(self):
         return {"agent": self._agent_location,}
@@ -131,11 +142,25 @@ class GridPacMan(gym.Env):
             if GridPacMan.mapping[new_pos[0],new_pos[1]] == GridPacMan.v:
                 self._agent_location = new_pos
 
-        pink_move = self.pink_ghost.get_move_based_on_target(self.pink_ghost.next_pos(self._agent_location))
-        self.pink_ghost.move(pink_move)
+        # move = self.pink_ghost.get_move_based_on_target(self.pink_ghost.next_pos(self._agent_location))
+        # self.pink_ghost.move(move)
+        for ghost in self.ghosts:
+            if ghost.color == Ghost.Ghost.BLUE:
+                print(ghost.position)
+            move = ghost.get_move_based_on_target(ghost.next_pos(self._agent_location))
+            ghost.move(move)
 
         if (self.pink_ghost.position == [1,1]):
             self.pink_ghost.set_state(Ghost.Ghost.Chase)
+
+        if (self.blue_ghost.position == [26,29]):
+            self.blue_ghost.set_state(Ghost.Ghost.Chase)
+
+        if (self.red_ghost.position == [26,1]):
+            self.red_ghost.set_state(Ghost.Ghost.Chase)
+
+        if (self.orange_ghost.position == [0,20]):
+            self.orange_ghost.set_state(Ghost.Ghost.Chase)
 
         terminated = False
         observation = self._get_obs()
@@ -215,6 +240,22 @@ class GridPacMan(gym.Env):
             (255, 184, 255),
             self.pink_ghost.render_obj
         )
+        pygame.draw.rect(
+            canvas,
+            (0, 255, 255),
+            self.blue_ghost.render_obj
+        )
+        pygame.draw.rect(
+            canvas,
+            (255, 184, 82),
+            self.orange_ghost.render_obj
+        )
+        pygame.draw.rect(
+            canvas,
+            (255, 0, 0),
+            self.red_ghost.render_obj
+        )
+
 
         if self.render_mode == "human":
             # The following line copies our drawings from `canvas` to the visible window
