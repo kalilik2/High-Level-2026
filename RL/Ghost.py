@@ -63,24 +63,31 @@ class Ghost():
         if (self.state == Ghost.Chase):
             match self.color:
                 case Ghost.RED:
-                    pass #TODO: determine correct algorithm for each ghost
+                    return self.get_next_chase_red_position(pac_pos)
                 case Ghost.BLUE:
-                    pass #TODO: determine correct algorithm for each ghost
+                    return self.get_next_chase_blue_position(pac_pos)
                 case Ghost.PINK:
                     return self.get_next_chase_pink_position(pac_pos)
                 case Ghost.ORANGE:
-                    pass #TODO: determine correct algorithm for each ghost
+                    return self.get_next_chase_orange_position(pac_pos)
         if (self.state == Ghost.Scatter):
             match self.color:
                 case Ghost.RED:
-                    pass #TODO: determine correct algorithm for each ghost
+                    return self.get_next_scatter_red_position()
                 case Ghost.BLUE:
-                    pass #TODO: determine correct algorithm for each ghost
+                    return self.get_next_scatter_pink_position()
                 case Ghost.PINK:
                     return self.get_next_scatter_pink_position()
                 case Ghost.ORANGE:
-                    pass #TODO: determine correct algorithm for each ghost
-
+                    return self.get_next_scatter_orange_position()
+    
+    def get_next_chase_red_position(self, pac_pos):
+        return self.coor_sum(pac_pos,[0, 0])
+    
+    def get_next_chase_blue_position(self, pac_pos):
+        red_pos = 0
+        return 2*self.coor_minus(pac_pos,red_pos) 
+    
     def get_next_chase_pink_position(self, pac_pos):
         if (self.last_move == [1, 0]):
             return self.coor_sum(pac_pos,[4, 0]) #TODO: check if the position is opposite to original example
@@ -90,7 +97,38 @@ class Ghost():
             return self.coor_sum(pac_pos,[-4, 0])
         elif (self.last_move == [0, -1]):
             return self.coor_sum(pac_pos,[0, -4])
+        
+    def get_next_chase_orange_position(self, pac_pos):
+        orange_pos = 0
+        if (self.coor_minus() >= [8, 8]):
+            return self.coor_sum(pac_pos, orange_pos)
+        elif (self.coor_minus() <= [8, 8]):
+            return self.get_next_scatter_orange_position()
 
+    def get_next_scatter_red_position(self):
+        scatter_location = [30,0]
+        if (self.position == [30,0]):
+            scatter_location = [30,4]
+        if (self.position == [30,4]):
+            scatter_location = [25,4]
+        if (self.position == [25,4]):
+            scatter_location = [25,0]
+        if (self.position == [25,0]):
+            scatter_location = [30,0]
+        return scatter_location
+    
+    def get_next_scatter_blue_position(self):
+        scatter_location = [29,25]
+        if (self.position == [29,25]):
+            scatter_location = [25,25]
+        if (self.position == [25,25]):
+            scatter_location = [25,20]
+        if (self.position == [25,20]):
+            scatter_location = [29,20]
+        if (self.position == [29,20]):
+            scatter_location = [29,25]
+        return scatter_location
+    
     def get_next_scatter_pink_position(self):
         scatter_location = [0,0]
         if (self.position == [0,0]):
@@ -101,6 +139,18 @@ class Ghost():
             scatter_location = [5,0]
         if (self.position == [5,0]):
             scatter_location = [0,0]
+        return scatter_location
+    
+    def get_next_scatter_orange_position(self):
+        scatter_location = [0,20]
+        if (self.position == [0,20]):
+            scatter_location = [0,25]
+        if (self.position == [0,25]):
+            scatter_location = [3,25]
+        if (self.position == [3,25]):
+            scatter_location = [3,20]
+        if (self.position == [3,20]):
+            scatter_location = [0,20]
         return scatter_location
 
     def set_state(self, state):
@@ -144,6 +194,9 @@ class Ghost():
     
     def coor_sum(self,a = [],b = []):
         return [a[0]+b[0],a[1]+b[1]]
+    
+    def coor_minus(self,a = [],b = []):
+        return [a[0]-b[0],a[1]-b[1]]
     
 
 if __name__ == "__main__":
