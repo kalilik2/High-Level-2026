@@ -168,8 +168,6 @@ class GridPacMan(gym.Env):
         # self.pink_ghost.move(move)
         if self.step_tick % 2 == 0:
             for ghost in self.ghosts:
-                if ghost.color == Ghost.Ghost.BLUE:
-                    print(ghost.position)
                 move = ghost.get_move_based_on_target(
                     ghost.next_pos(self._agent_location))
                 ghost.move(move)
@@ -189,6 +187,9 @@ class GridPacMan(gym.Env):
         for ghost in self.ghosts:
             if self._agent_location == ghost.position:
                 self.lives -= 1
+                for ghost in self.ghosts:
+                    ghost.reset()
+                self._agent_location = [13, 17]
                 break
 
         terminated = False

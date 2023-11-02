@@ -1,8 +1,9 @@
 import math
 import pygame
 
+
 class Ghost():
-    
+
     RED = 0
     BLUE = 1
     PINK = 2
@@ -12,10 +13,10 @@ class Ghost():
     UNTOUCHABLE = 5
 
     direction = {
-        'right': [1, 0], 
-        'down': [0, 1], 
-        'left': [-1, 0], 
-        'up': [0, -1], 
+        'right': [1, 0],
+        'down': [0, 1],
+        'left': [-1, 0],
+        'up': [0, -1],
     }
 
     colors = [RED, BLUE, PINK, ORANGE]
@@ -29,50 +30,66 @@ class Ghost():
     def __init__(self, color, mapping, pix_square_size) -> None:
         assert color in Ghost.colors
         self.color = color
-        self.position = [0,0]
+        self.position = [0, 0]
         self.state = Ghost.Chase
         self.mapping = mapping
         self.last_move = Ghost.direction['up']
         self.render_obj = None
         self.pix_square_size = pix_square_size
-        
+
         match self.color:
             case Ghost.RED:
-                self.position = [13,12] #TODO: determine correct position for each ghost
-                self.render_obj = pygame.Rect(
-                    (pix_square_size[1] * self.position[0], pix_square_size[0] * self.position[1]),
-                    (pix_square_size[1], pix_square_size[0]),
-                )
+                # TODO: determine correct position for each ghost
+                self.position = [13, 12]
             case Ghost.BLUE:
-                self.position = [14,12] #TODO: determine correct position for each ghost
-                self.render_obj = pygame.Rect(
-                    (pix_square_size[1] * self.position[0], pix_square_size[0] * self.position[1]),
-                    (pix_square_size[1], pix_square_size[0]),
-                )
+                # TODO: determine correct position for each ghost
+                self.position = [14, 12]
             case Ghost.PINK:
-                self.position = [14,14] #TODO: determine correct position for each ghost
-                self.render_obj = pygame.Rect(
-                    (pix_square_size[1] * self.position[0], pix_square_size[0] * self.position[1]),
-                    (pix_square_size[1], pix_square_size[0]),
-                )
+                # TODO: determine correct position for each ghost
+                self.position = [14, 14]
             case Ghost.ORANGE:
-                self.position = [14,11] #TODO: determine correct position for each ghost
-                self.render_obj = pygame.Rect(
-                    (pix_square_size[1] * self.position[0], pix_square_size[0] * self.position[1]),
-                    (pix_square_size[1], pix_square_size[0]),
-                )
-    
+                # TODO: determine correct position for each ghost
+                self.position = [14, 11]
+
+        self.render_obj = pygame.Rect(
+            (pix_square_size[1] * self.position[0],
+             pix_square_size[0] * self.position[1]),
+            (pix_square_size[1], pix_square_size[0]),
+        )
+
+    def reset(self):
+        match self.color:
+            case Ghost.RED:
+                # TODO: determine correct position for each ghost
+                self.position = [13, 12]
+            case Ghost.BLUE:
+                # TODO: determine correct position for each ghost
+                self.position = [14, 12]
+            case Ghost.PINK:
+                # TODO: determine correct position for each ghost
+                self.position = [14, 14]
+            case Ghost.ORANGE:
+                # TODO: determine correct position for each ghost
+                self.position = [14, 11]
+        self.render_obj = pygame.Rect(
+            (self.pix_square_size[1] * self.position[0],
+             self.pix_square_size[0] * self.position[1]),
+            (self.pix_square_size[1], self.pix_square_size[0]),
+        )
+        self.state = Ghost.Scatter
+        self.last_move = Ghost.direction['up']
+
     def next_pos(self, pac_pos):
         if (self.state == Ghost.Frightened):
             match self.color:
                 case Ghost.RED:
-                    pass #TODO: determine correct algorithm for each ghost
+                    pass  # TODO: determine correct algorithm for each ghost
                 case Ghost.BLUE:
-                    pass #TODO: determine correct algorithm for each ghost
+                    pass  # TODO: determine correct algorithm for each ghost
                 case Ghost.PINK:
-                    pass #TODO: determine correct algorithm for each ghost
+                    pass  # TODO: determine correct algorithm for each ghost
                 case Ghost.ORANGE:
-                    pass #TODO: determine correct algorithm for each ghost
+                    pass  # TODO: determine correct algorithm for each ghost
         if (self.state == Ghost.Chase):
             match self.color:
                 case Ghost.RED:
@@ -93,92 +110,93 @@ class Ghost():
                     return self.get_next_scatter_pink_position()
                 case Ghost.ORANGE:
                     return self.get_next_scatter_orange_position()
-    
+
     def get_next_chase_red_position(self, pac_pos):
-        return self.coor_sum(pac_pos,[0, 0])
-    
+        return self.coor_sum(pac_pos, [0, 0])
+
     def get_next_chase_blue_position(self, pac_pos):
-        return [2*self.coor_minus(pac_pos,self.position)[0],2*self.coor_minus(pac_pos,self.position)[1]]
-    
+        return [2*self.coor_minus(pac_pos, self.position)[0], 2*self.coor_minus(pac_pos, self.position)[1]]
+
     def get_next_chase_pink_position(self, pac_pos):
         if (self.last_move == [1, 0]):
-            return self.coor_sum(pac_pos,[4, 0]) #TODO: check if the position is opposite to original example
+            # TODO: check if the position is opposite to original example
+            return self.coor_sum(pac_pos, [4, 0])
         elif (self.last_move == [0, 1]):
-            return self.coor_sum(pac_pos,[0, 4])
+            return self.coor_sum(pac_pos, [0, 4])
         elif (self.last_move == [-1, 0]):
-            return self.coor_sum(pac_pos,[-4, 0])
+            return self.coor_sum(pac_pos, [-4, 0])
         elif (self.last_move == [0, -1]):
-            return self.coor_sum(pac_pos,[0, -4])
-        
+            return self.coor_sum(pac_pos, [0, -4])
+
     def get_next_chase_orange_position(self, pac_pos):
-        diff = self.coor_minus(pac_pos,self.position)
+        diff = self.coor_minus(pac_pos, self.position)
         if (diff[0] >= 8 and diff[1] >= 8):
             return self.coor_sum(pac_pos, self.position)
         else:
             return self.get_next_scatter_orange_position()
 
     def get_next_scatter_red_position(self):
-        scatter_location = [26,1]
-        if (self.position == [26,1]):
-            scatter_location = [26,5]
-        if (self.position == [26,5]):
-            scatter_location = [21,5]
-        if (self.position == [21,5]):
-            scatter_location = [21,1]
-        if (self.position == [21,1]):
-            scatter_location = [26,1]
+        scatter_location = [26, 1]
+        if (self.position == [26, 1]):
+            scatter_location = [26, 5]
+        if (self.position == [26, 5]):
+            scatter_location = [21, 5]
+        if (self.position == [21, 5]):
+            scatter_location = [21, 1]
+        if (self.position == [21, 1]):
+            scatter_location = [26, 1]
         return scatter_location
-    
+
     def get_next_scatter_blue_position(self):
-        scatter_location = [30,26]
-        if (self.position == [30,26]):
-            scatter_location = [30,15]
-        if (self.position == [30,15]):
-            scatter_location = [27,15]
-        if (self.position == [27,15]):
-            scatter_location = [27,18]
-        if (self.position == [27,18]):
-            scatter_location = [24,18]
-        if (self.position == [24,18]):
-            scatter_location = [24,21]
-        if (self.position == [24,21]):
-            scatter_location = [27,21]
-        if (self.position == [27,21]):
-            scatter_location = [27,26]
-        if (self.position == [27,26]):
-            scatter_location = [30,26]
+        scatter_location = [30, 26]
+        if (self.position == [30, 26]):
+            scatter_location = [30, 15]
+        if (self.position == [30, 15]):
+            scatter_location = [27, 15]
+        if (self.position == [27, 15]):
+            scatter_location = [27, 18]
+        if (self.position == [27, 18]):
+            scatter_location = [24, 18]
+        if (self.position == [24, 18]):
+            scatter_location = [24, 21]
+        if (self.position == [24, 21]):
+            scatter_location = [27, 21]
+        if (self.position == [27, 21]):
+            scatter_location = [27, 26]
+        if (self.position == [27, 26]):
+            scatter_location = [30, 26]
         return scatter_location
-    
+
     def get_next_scatter_pink_position(self):
-        scatter_location = [1,1]
-        if (self.position == [1,1]):
-            scatter_location = [1,6]
-        if (self.position == [1,6]):
-            scatter_location = [5,6]
-        if (self.position == [5,6]):
-            scatter_location = [5,1]
-        if (self.position == [5,1]):
-            scatter_location = [1,1]
+        scatter_location = [1, 1]
+        if (self.position == [1, 1]):
+            scatter_location = [1, 6]
+        if (self.position == [1, 6]):
+            scatter_location = [5, 6]
+        if (self.position == [5, 6]):
+            scatter_location = [5, 1]
+        if (self.position == [5, 1]):
+            scatter_location = [1, 1]
         return scatter_location
-    
+
     def get_next_scatter_orange_position(self):
-        scatter_location = [1,30]
-        if (self.position == [1,30]):
-            scatter_location = [12,30]
-        if (self.position == [12,30]):
-            scatter_location = [12,27]
-        if (self.position == [12,27]):
-            scatter_location = [9,27]
-        if (self.position == [9,27]):
-            scatter_location = [9,24]
-        if (self.position == [9,24]):
-            scatter_location = [6,24]
-        if (self.position == [6,24]):
-            scatter_location = [6,27]
-        if (self.position == [6,27]):
-            scatter_location = [1,27]
-        if (self.position == [1,27]):
-            scatter_location = [1,30]
+        scatter_location = [1, 30]
+        if (self.position == [1, 30]):
+            scatter_location = [12, 30]
+        if (self.position == [12, 30]):
+            scatter_location = [12, 27]
+        if (self.position == [12, 27]):
+            scatter_location = [9, 27]
+        if (self.position == [9, 27]):
+            scatter_location = [9, 24]
+        if (self.position == [9, 24]):
+            scatter_location = [6, 24]
+        if (self.position == [6, 24]):
+            scatter_location = [6, 27]
+        if (self.position == [6, 27]):
+            scatter_location = [1, 27]
+        if (self.position == [1, 27]):
+            scatter_location = [1, 30]
         return scatter_location
 
     def set_state(self, state):
@@ -192,7 +210,8 @@ class Ghost():
             if move == reverse:
                 possible_moves.remove(move)
         best_move = possible_moves[0]
-        best_dist = self.euclidian_dist(target, self.coor_sum(self.position,possible_moves[0]))
+        best_dist = self.euclidian_dist(
+            target, self.coor_sum(self.position, possible_moves[0]))
         for move in possible_moves:
             if self.euclidian_dist(target, self.coor_sum(self.position, move)) < best_dist:
                 best_move = move
@@ -211,23 +230,24 @@ class Ghost():
             result.append(Ghost.direction[key])
         return result
 
-    def euclidian_dist(self,a,b):
+    def euclidian_dist(self, a, b):
         return math.sqrt((a[0]-b[0])**2 + (a[1] - b[1])**2)
-    
+
     def move(self, mv):
-        self.position = self.coor_sum(self.position,mv)
+        self.position = self.coor_sum(self.position, mv)
         self.last_move = mv
         self.render_obj = pygame.Rect(
-                    (self.pix_square_size[1] * self.position[0], self.pix_square_size[0] * self.position[1]),
-                    (self.pix_square_size[1], self.pix_square_size[0]),
-                )
-    
-    def coor_sum(self,a = [],b = []):
-        return [a[0]+b[0],a[1]+b[1]]
-    
-    def coor_minus(self,a = [],b = []):
-        return [a[0]-b[0],a[1]-b[1]]
-    
+            (self.pix_square_size[1] * self.position[0],
+             self.pix_square_size[0] * self.position[1]),
+            (self.pix_square_size[1], self.pix_square_size[0]),
+        )
+
+    def coor_sum(self, a=[], b=[]):
+        return [a[0]+b[0], a[1]+b[1]]
+
+    def coor_minus(self, a=[], b=[]):
+        return [a[0]-b[0], a[1]-b[1]]
+
 
 if __name__ == "__main__":
     pass
