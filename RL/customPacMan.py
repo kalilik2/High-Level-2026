@@ -6,6 +6,10 @@ import Ghost
 
 
 class GridPacMan(gym.Env):
+    # modes:
+    normal = 0
+    powerup = 1
+
     # Variables used in the arena grid
     I = 1  # wall
     o = 2  # pellet
@@ -59,6 +63,8 @@ class GridPacMan(gym.Env):
 
         self.lives = 3
         self.total_pellet_count = 244
+        self.state = GridPacMan.normal
+        self.power_tick = 0
 
         self.cherry_on = False
         self.cherry_tick = 0
@@ -71,7 +77,7 @@ class GridPacMan(gym.Env):
                 "blue_ghost_position": spaces.Box(0, self.width - 1, shape=(2,), dtype=int),
                 "orange_ghost_position": spaces.Box(0, self.width - 1, shape=(2,), dtype=int),
                 "red_ghost_position": spaces.Box(0, self.width - 1, shape=(2,), dtype=int),
-                "state": spaces.Discrete(3),
+                "state": spaces.Discrete(2),
                 "cherry_on": spaces.Discrete(2)
             }
         )
@@ -163,7 +169,10 @@ class GridPacMan(gym.Env):
                 self._agent_location = new_pos
                 reward += 50  # reward in in-game points
                 self.total_pellet_count -= 1
-                # TODO: activate freightened mode
+                self.state = GridPacMan.powerup
+                self.power_tick = 10
+                for ghost in self.ghosts:
+                    ghost.set_state(Ghost.Ghost.Frightened)
             if GridPacMan.mapping[new_pos[0], new_pos[1]] == GridPacMan.v:
                 self._agent_location = new_pos
 
@@ -175,6 +184,11 @@ class GridPacMan(gym.Env):
             self.cherry_tick -= 1
         else:
             self.cherry_on = False
+
+        if self.power_tick > 0:
+            self.power_tick -= 1
+        else:
+            self.state = GridPacMan.normal
 
         # move = self.pink_ghost.get_move_based_on_target(self.pink_ghost.next_pos(self._agent_location))
         # self.pink_ghost.move(move)
@@ -198,6 +212,10 @@ class GridPacMan(gym.Env):
 
         for ghost in self.ghosts:
             if self._agent_location == ghost.position:
+                if (self.state == GridPacMan.powerup):
+                    ghost.reset()
+                    reward += 200
+                    continue
                 self.lives -= 1
                 for ghost in self.ghosts:
                     ghost.reset()
