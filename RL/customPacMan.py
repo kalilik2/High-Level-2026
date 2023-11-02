@@ -4,60 +4,72 @@ import pygame
 import numpy as np
 import Ghost
 
+
 class GridPacMan(gym.Env):
     # Variables used in the arena grid
-    I = 1 #wall
-    o = 2 #pellet
-    e = 3 #unreachable
-    O = 4 #powerpoint
-    n = 5 #untouchable
-    P = 6 #pacbot
-    v = 7 #visited
+    I = 1  # wall
+    o = 2  # pellet
+    e = 3  # unreachable
+    O = 4  # powerpoint
+    n = 5  # untouchable
+    P = 6  # pacbot
+    v = 7  # visited
 
     # grid containing the arena layout. It isn't in the right direction so rotation is needed.
-    mapping =  np.rot90([
-                [I,I,I,I,I,I,I,I,I,I,I,I,e,e,e,I,I,I,e,e,e,I,I,I,I,I,I,I,I,I,I], 
-                [I,o,o,o,o,I,I,O,o,o,o,I,e,e,e,I,v,I,e,e,e,I,o,o,o,o,o,O,o,o,I],
-                [I,o,I,I,o,I,I,o,I,I,o,I,e,e,e,I,v,I,e,e,e,I,o,I,I,o,I,I,I,o,I],
-                [I,o,I,I,o,o,o,o,I,I,o,I,e,e,e,I,v,I,e,e,e,I,o,I,I,o,I,I,I,o,I],
-                [I,o,I,I,o,I,I,I,I,I,o,I,e,e,e,I,v,I,e,e,e,I,o,I,I,o,I,I,I,o,I],
-                [I,o,I,I,o,I,I,I,I,I,o,I,I,I,I,I,I,I,I,I,I,I,o,I,I,o,I,I,I,o,I], 
-                [I,o,I,I,o,o,o,o,o,o,o,o,o,o,o,o,o,o,o,o,o,o,o,o,o,o,o,o,o,o,I],
-                [I,o,I,I,I,I,I,o,I,I,o,I,I,I,I,I,v,I,I,I,I,I,I,I,I,o,I,I,I,o,I],
-                [I,o,I,I,I,I,I,o,I,I,o,I,I,I,I,I,v,I,I,I,I,I,I,I,I,o,I,I,I,o,I],
-                [I,o,I,I,o,o,o,o,I,I,o,v,v,v,v,v,v,v,v,v,I,I,o,o,o,o,I,I,I,o,I],
-                [I,o,I,I,o,I,I,o,I,I,o,I,I,v,I,I,I,I,I,v,I,I,o,I,I,o,I,I,I,o,I], 
-                [I,o,I,I,o,I,I,o,I,I,o,I,I,v,I,n,n,n,I,v,I,I,o,I,I,o,I,I,I,o,I],
-                [I,o,o,o,o,I,I,o,o,o,o,I,I,v,I,n,n,n,I,v,v,v,o,I,I,o,o,o,o,o,I],
-                [I,o,I,I,I,I,I,v,I,I,I,I,I,v,I,n,n,n,n,v,I,I,I,I,I,o,I,I,I,I,I],
-                [I,o,I,I,I,I,I,v,I,I,I,I,I,v,I,n,n,n,n,v,I,I,I,I,I,o,I,I,I,I,I],
-                [I,o,o,o,o,I,I,o,o,o,o,I,I,v,I,n,n,n,I,v,v,v,o,I,I,o,o,o,o,o,I], 
-                [I,o,I,I,o,I,I,o,I,I,o,I,I,v,I,n,n,n,I,v,I,I,o,I,I,o,I,I,I,o,I],
-                [I,o,I,I,o,I,I,o,I,I,o,I,I,v,I,I,I,I,I,v,I,I,o,I,I,o,I,I,I,o,I],
-                [I,o,I,I,o,o,o,o,I,I,o,v,v,v,v,v,v,v,v,v,I,I,o,o,o,o,I,I,I,o,I],
-                [I,o,I,I,I,I,I,o,I,I,o,I,I,I,I,I,v,I,I,I,I,I,I,I,I,o,I,I,I,o,I],
-                [I,o,I,I,I,I,I,o,I,I,o,I,I,I,I,I,v,I,I,I,I,I,I,I,I,o,I,I,I,o,I], 
-                [I,o,I,I,o,o,o,o,o,o,o,o,o,o,o,o,o,o,o,o,o,o,o,o,o,o,o,o,o,o,I],
-                [I,o,I,I,o,I,I,I,I,I,o,I,I,I,I,I,I,I,I,I,I,I,o,I,I,o,I,I,I,o,I],
-                [I,o,I,I,o,I,I,I,I,I,o,I,e,e,e,I,v,I,e,e,e,I,o,I,I,o,I,I,I,o,I],
-                [I,o,I,I,o,o,o,o,I,I,o,I,e,e,e,I,v,I,e,e,e,I,o,I,I,o,I,I,I,o,I],
-                [I,o,I,I,o,I,I,o,I,I,o,I,e,e,e,I,v,I,e,e,e,I,o,I,I,o,I,I,I,o,I], 
-                [I,o,o,o,o,I,I,O,o,o,o,I,e,e,e,I,v,I,e,e,e,I,o,o,o,o,o,O,o,o,I],
-                [I,I,I,I,I,I,I,I,I,I,I,I,e,e,e,I,I,I,e,e,e,I,I,I,I,I,I,I,I,I,I]], k=2)
-    
+    mapping = np.rot90([
+        [I, I, I, I, I, I, I, I, I, I, I, I, e, e, e, I, I, I, e, e, e, I, I, I, I, I, I, I, I, I, I],
+        [I, o, o, o, o, I, I, O, o, o, o, I, e, e, e, I, v, I, e, e, e, I, o, o, o, o, o, O, o, o, I],
+        [I, o, I, I, o, I, I, o, I, I, o, I, e, e, e, I, v, I, e, e, e, I, o, I, I, o, I, I, I, o, I],
+        [I, o, I, I, o, o, o, o, I, I, o, I, e, e, e, I, v, I, e, e, e, I, o, I, I, o, I, I, I, o, I],
+        [I, o, I, I, o, I, I, I, I, I, o, I, e, e, e, I, v, I, e, e, e, I, o, I, I, o, I, I, I, o, I],
+        [I, o, I, I, o, I, I, I, I, I, o, I, I, I, I, I, I, I, I, I, I, I, o, I, I, o, I, I, I, o, I],
+        [I, o, I, I, o, o, o, o, o, o, o, o, o, o, o, o, o, o, o, o, o, o, o, o, o, o, o, o, o, o, I],
+        [I, o, I, I, I, I, I, o, I, I, o, I, I, I, I, I, v, I, I, I, I, I, I, I, I, o, I, I, I, o, I],
+        [I, o, I, I, I, I, I, o, I, I, o, I, I, I, I, I, v, I, I, I, I, I, I, I, I, o, I, I, I, o, I],
+        [I, o, I, I, o, o, o, o, I, I, o, v, v, v, v, v, v, v, v, v, I, I, o, o, o, o, I, I, I, o, I],
+        [I, o, I, I, o, I, I, o, I, I, o, I, I, v, I, I, I, I, I, v, I, I, o, I, I, o, I, I, I, o, I],
+        [I, o, I, I, o, I, I, o, I, I, o, I, I, v, I, n, n, n, I, v, I, I, o, I, I, o, I, I, I, o, I],
+        [I, o, o, o, o, I, I, o, o, o, o, I, I, v, I, n, n, n, I, v, v, v, o, I, I, o, o, o, o, o, I],
+        [I, o, I, I, I, I, I, v, I, I, I, I, I, v, I, n, n, n, n, v, I, I, I, I, I, o, I, I, I, I, I],
+        [I, o, I, I, I, I, I, v, I, I, I, I, I, v, I, n, n, n, n, v, I, I, I, I, I, o, I, I, I, I, I],
+        [I, o, o, o, o, I, I, o, o, o, o, I, I, v, I, n, n, n, I, v, v, v, o, I, I, o, o, o, o, o, I],
+        [I, o, I, I, o, I, I, o, I, I, o, I, I, v, I, n, n, n, I, v, I, I, o, I, I, o, I, I, I, o, I],
+        [I, o, I, I, o, I, I, o, I, I, o, I, I, v, I, I, I, I, I, v, I, I, o, I, I, o, I, I, I, o, I],
+        [I, o, I, I, o, o, o, o, I, I, o, v, v, v, v, v, v, v, v, v, I, I, o, o, o, o, I, I, I, o, I],
+        [I, o, I, I, I, I, I, o, I, I, o, I, I, I, I, I, v, I, I, I, I, I, I, I, I, o, I, I, I, o, I],
+        [I, o, I, I, I, I, I, o, I, I, o, I, I, I, I, I, v, I, I, I, I, I, I, I, I, o, I, I, I, o, I],
+        [I, o, I, I, o, o, o, o, o, o, o, o, o, o, o, o, o, o, o, o, o, o, o, o, o, o, o, o, o, o, I],
+        [I, o, I, I, o, I, I, I, I, I, o, I, I, I, I, I, I, I, I, I, I, I, o, I, I, o, I, I, I, o, I],
+        [I, o, I, I, o, I, I, I, I, I, o, I, e, e, e, I, v, I, e, e, e, I, o, I, I, o, I, I, I, o, I],
+        [I, o, I, I, o, o, o, o, I, I, o, I, e, e, e, I, v, I, e, e, e, I, o, I, I, o, I, I, I, o, I],
+        [I, o, I, I, o, I, I, o, I, I, o, I, e, e, e, I, v, I, e, e, e, I, o, I, I, o, I, I, I, o, I],
+        [I, o, o, o, o, I, I, O, o, o, o, I, e, e, e, I, v, I, e, e, e, I, o, o, o, o, o, O, o, o, I],
+        [I, I, I, I, I, I, I, I, I, I, I, I, e, e, e, I, I, I, e, e, e, I, I, I, I, I, I, I, I, I, I]], k=2)
+
     # defines all accepted render modes and setup the default render fps
     metadata = {"render_modes": ["human", "rgb_array"], "render_fps": 4}
 
     def __init__(self, render_mode=None) -> None:
-        self.width = len(GridPacMan.mapping) # width in number of nodes
-        self.height = len(GridPacMan.mapping[0]) # height in number of nodes
-        self.window_width = self.width * 20 # width of window in pixels
-        self.window_height = self.height * 20 # height of window in pixels
+        self.width = len(GridPacMan.mapping)  # width in number of nodes
+        self.height = len(GridPacMan.mapping[0])  # height in number of nodes
+        self.window_width = self.width * 20  # width of window in pixels
+        self.window_height = self.height * 20  # height of window in pixels
+
+        self.step_tick = 0
+
+        self.lives = 3
+        self.total_pellet_count = 244
 
         # The data that the model will have access to when training
         self.observation_space = spaces.Dict(
             {
-                "agent": spaces.Box(0, self.width - 1, shape=(2,), dtype=int), #the position of the PacBot
+                "pacbot_position": spaces.Box(0, self.width - 1, shape=(2,), dtype=int),
+                "pink_ghost_position": spaces.Box(0, self.width - 1, shape=(2,), dtype=int),
+                "blue_ghost_position": spaces.Box(0, self.width - 1, shape=(2,), dtype=int),
+                "orange_ghost_position": spaces.Box(0, self.width - 1, shape=(2,), dtype=int),
+                "red_ghost_position": spaces.Box(0, self.width - 1, shape=(2,), dtype=int),
+                "cherry_position": spaces.Box(0, self.width - 1, shape=(2,), dtype=int),
+                "state": spaces.Discrete(3)
             }
         )
 
@@ -65,10 +77,10 @@ class GridPacMan(gym.Env):
 
         # All the actions that the model can do at each step: Right, Up, Left, and Down
         self._action_to_direction = {
-            0: np.array([1, 0]), #right
-            1: np.array([0, 1]), #down
-            2: np.array([-1, 0]), #left
-            3: np.array([0, -1]), #up
+            0: np.array([1, 0]),  # right
+            1: np.array([0, 1]),  # down
+            2: np.array([-1, 0]),  # left
+            3: np.array([0, -1]),  # up
         }
 
         # check that the render mode used is within the possible ones defined in metadata
@@ -84,32 +96,40 @@ class GridPacMan(gym.Env):
             self.window_height / self.height
         )
 
-        self.pink_ghost = Ghost.Ghost(Ghost.Ghost.PINK, GridPacMan.mapping, pix_square_size)
+        self.pink_ghost = Ghost.Ghost(
+            Ghost.Ghost.PINK, GridPacMan.mapping, pix_square_size)
         self.pink_ghost.set_state(Ghost.Ghost.Scatter)
 
-        self.blue_ghost = Ghost.Ghost(Ghost.Ghost.BLUE, GridPacMan.mapping, pix_square_size)
+        self.blue_ghost = Ghost.Ghost(
+            Ghost.Ghost.BLUE, GridPacMan.mapping, pix_square_size)
         self.blue_ghost.set_state(Ghost.Ghost.Scatter)
 
-        self.red_ghost = Ghost.Ghost(Ghost.Ghost.RED, GridPacMan.mapping, pix_square_size)
+        self.red_ghost = Ghost.Ghost(
+            Ghost.Ghost.RED, GridPacMan.mapping, pix_square_size)
         self.red_ghost.set_state(Ghost.Ghost.Scatter)
 
-        self.orange_ghost = Ghost.Ghost(Ghost.Ghost.ORANGE, GridPacMan.mapping, pix_square_size)
+        self.orange_ghost = Ghost.Ghost(
+            Ghost.Ghost.ORANGE, GridPacMan.mapping, pix_square_size)
         self.orange_ghost.set_state(Ghost.Ghost.Scatter)
 
-        self.ghosts = [self.pink_ghost, self.red_ghost, self.blue_ghost, self.orange_ghost]
-
+        self.ghosts = [self.pink_ghost, self.red_ghost,
+                       self.blue_ghost, self.orange_ghost]
 
     def _get_obs(self):
-        return {"agent": self._agent_location,}
-    
+        return {
+            "pacbot_position": self._agent_location,
+        }
+
     def _get_info(self):
         return {}
-    
+
     def reset(self, seed=None, options=None):
         super().reset(seed=seed)
 
         # fixed starting position
         self._agent_location = [13, 17]
+
+        self.lives = 3
 
         observation = self._get_obs()
         info = self._get_info()
@@ -118,7 +138,7 @@ class GridPacMan(gym.Env):
             self._render_frame()
 
         return observation, info
-    
+
     def step(self, action):
         direction = self._action_to_direction[action]
 
@@ -127,66 +147,82 @@ class GridPacMan(gym.Env):
         reward = 0
         # validate the movement. Only allow if the PacBot is moving to an empty space or a space with pellet / powerup
         # Also make sure the PacBot won't get out of the arena
-        if(new_pos[0] <= self.width -1 and new_pos[0] >= 0 and new_pos[1] <= self.height -1 and new_pos[1] >= 0):
-            if (GridPacMan.mapping[new_pos[0],new_pos[1]] == GridPacMan.o):
+        if (new_pos[0] <= self.width - 1 and new_pos[0] >= 0 and new_pos[1] <= self.height - 1 and new_pos[1] >= 0):
+            if (GridPacMan.mapping[new_pos[0], new_pos[1]] == GridPacMan.o):
                 # if PacBot goes on a pellet, reward increases and mark the space as empty
-                GridPacMan.mapping[new_pos[0],new_pos[1]] = GridPacMan.v
+                GridPacMan.mapping[new_pos[0], new_pos[1]] = GridPacMan.v
                 self._agent_location = new_pos
-                reward += 10 # reward in in-game points
-            if GridPacMan.mapping[new_pos[0],new_pos[1]] == GridPacMan.O:
+                reward += 10  # reward in in-game points
+                self.total_pellet_count -= 1
+            if GridPacMan.mapping[new_pos[0], new_pos[1]] == GridPacMan.O:
                 # if PacBot goes on a powerup, reward increases and mark the space as empty
-                GridPacMan.mapping[new_pos[0],new_pos[1]] = GridPacMan.v
+                GridPacMan.mapping[new_pos[0], new_pos[1]] = GridPacMan.v
                 self._agent_location = new_pos
-                reward += 50 # reward in in-game points
+                reward += 50  # reward in in-game points
+                self.total_pellet_count -= 1
                 # TODO: activate freightened mode
-            if GridPacMan.mapping[new_pos[0],new_pos[1]] == GridPacMan.v:
+            if GridPacMan.mapping[new_pos[0], new_pos[1]] == GridPacMan.v:
                 self._agent_location = new_pos
 
         # move = self.pink_ghost.get_move_based_on_target(self.pink_ghost.next_pos(self._agent_location))
         # self.pink_ghost.move(move)
+        if self.step_tick % 2 == 0:
+            for ghost in self.ghosts:
+                if ghost.color == Ghost.Ghost.BLUE:
+                    print(ghost.position)
+                move = ghost.get_move_based_on_target(
+                    ghost.next_pos(self._agent_location))
+                ghost.move(move)
+
+            if (self.pink_ghost.position == [1, 1]):
+                self.pink_ghost.set_state(Ghost.Ghost.Chase)
+
+            if (self.blue_ghost.position == [26, 29]):
+                self.blue_ghost.set_state(Ghost.Ghost.Chase)
+
+            if (self.red_ghost.position == [26, 1]):
+                self.red_ghost.set_state(Ghost.Ghost.Chase)
+
+            if (self.orange_ghost.position == [0, 20]):
+                self.orange_ghost.set_state(Ghost.Ghost.Chase)
+
         for ghost in self.ghosts:
-            if ghost.color == Ghost.Ghost.BLUE:
-                print(ghost.position)
-            move = ghost.get_move_based_on_target(ghost.next_pos(self._agent_location))
-            ghost.move(move)
-
-        if (self.pink_ghost.position == [1,1]):
-            self.pink_ghost.set_state(Ghost.Ghost.Chase)
-
-        if (self.blue_ghost.position == [26,29]):
-            self.blue_ghost.set_state(Ghost.Ghost.Chase)
-
-        if (self.red_ghost.position == [26,1]):
-            self.red_ghost.set_state(Ghost.Ghost.Chase)
-
-        if (self.orange_ghost.position == [0,20]):
-            self.orange_ghost.set_state(Ghost.Ghost.Chase)
+            if self._agent_location == ghost.position:
+                self.lives -= 1
+                break
 
         terminated = False
+
+        if self.lives <= 0 or self.total_pellet_count <= 0:
+            terminated = True
+
         observation = self._get_obs()
         info = self._get_info()
 
         if self.render_mode == "human":
             self._render_frame()
 
+        self.step_tick += 1
+
         return observation, reward, terminated, False, info
-    
+
     def render(self):
         if self.render_mode == "rgb_array":
             return self._render_frame()
-        
+
     def _render_frame(self):
         # renders the visualization under human mode
         if self.window is None and self.render_mode == "human":
             pygame.init()
             pygame.display.init()
-            self.window = pygame.display.set_mode((self.window_width, self.window_height))
+            self.window = pygame.display.set_mode(
+                (self.window_width, self.window_height))
         if self.clock is None and self.render_mode == "human":
             self.clock = pygame.time.Clock()
 
         # Create the main canvas and fill with black
         canvas = pygame.Surface((self.window_width, self.window_height))
-        canvas.fill((0,0,0))
+        canvas.fill((0, 0, 0))
         # Calculate the size of each node in pixels
         pix_square_size = (
             self.window_width / self.width,
@@ -194,8 +230,8 @@ class GridPacMan(gym.Env):
         )
 
         # fill the arena based on the arena mapping array
-        for i in range(0,self.width):
-            for j in range(0,self.height):
+        for i in range(0, self.width):
+            for j in range(0, self.height):
                 match GridPacMan.mapping[i][j]:
                     case GridPacMan.I:
                         # draw walls as blue squares
@@ -203,7 +239,8 @@ class GridPacMan(gym.Env):
                             canvas,
                             (31, 35, 105),
                             pygame.Rect(
-                                (pix_square_size[1] * i, pix_square_size[0] * j),
+                                (pix_square_size[1] * i,
+                                 pix_square_size[0] * j),
                                 (pix_square_size[1], pix_square_size[0]),
                             ),
                         )
@@ -212,7 +249,8 @@ class GridPacMan(gym.Env):
                         pygame.draw.circle(
                             canvas,
                             (245, 161, 66),
-                            (pix_square_size[1] * (i+0.5), pix_square_size[0] * (j+0.5)),
+                            (pix_square_size[1] * (i+0.5),
+                             pix_square_size[0] * (j+0.5)),
                             pix_square_size[1] / 5,
                         )
                     case GridPacMan.v:
@@ -221,16 +259,18 @@ class GridPacMan(gym.Env):
                             canvas,
                             (0, 0, 0),
                             pygame.Rect(
-                                (pix_square_size[1] * i, pix_square_size[0] * j),
+                                (pix_square_size[1] * i,
+                                 pix_square_size[0] * j),
                                 (pix_square_size[1], pix_square_size[0]),
                             ),
                         )
-                    
+
         # draw the PacBot as yellow circle
         pygame.draw.circle(
             canvas,
             (255, 255, 0),
-            ((self._agent_location[0] + 0.5) * pix_square_size[0], (self._agent_location[1] + 0.5) * pix_square_size[1]),
+            ((self._agent_location[0] + 0.5) * pix_square_size[0],
+             (self._agent_location[1] + 0.5) * pix_square_size[1]),
             pix_square_size[1] / 3,
         )
 
@@ -269,13 +309,18 @@ class GridPacMan(gym.Env):
             return np.transpose(
                 np.array(pygame.surfarray.pixels3d(canvas)), axes=(1, 0, 2)
             )
-    
+
     def close(self):
         if self.window is not None:
             pygame.display.quit()
             pygame.quit()
 
+
 if __name__ == "__main__":
     # can be used for testing the class internally
+    count = 0
     for row in GridPacMan.mapping:
-        print(row)
+        for node in row:
+            if node == GridPacMan.o:
+                count += 1
+    print(count)
