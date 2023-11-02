@@ -60,6 +60,9 @@ class GridPacMan(gym.Env):
         self.lives = 3
         self.total_pellet_count = 244
 
+        self.cherry_on = False
+        self.cherry_tick = 0
+
         # The data that the model will have access to when training
         self.observation_space = spaces.Dict(
             {
@@ -68,8 +71,8 @@ class GridPacMan(gym.Env):
                 "blue_ghost_position": spaces.Box(0, self.width - 1, shape=(2,), dtype=int),
                 "orange_ghost_position": spaces.Box(0, self.width - 1, shape=(2,), dtype=int),
                 "red_ghost_position": spaces.Box(0, self.width - 1, shape=(2,), dtype=int),
-                "cherry_position": spaces.Box(0, self.width - 1, shape=(2,), dtype=int),
-                "state": spaces.Discrete(3)
+                "state": spaces.Discrete(3),
+                "cherry_on": spaces.Discrete(2)
             }
         )
 
@@ -163,6 +166,15 @@ class GridPacMan(gym.Env):
                 # TODO: activate freightened mode
             if GridPacMan.mapping[new_pos[0], new_pos[1]] == GridPacMan.v:
                 self._agent_location = new_pos
+
+        if self.total_pellet_count == 244 - 70 or self.total_pellet_count == 244 - 170:
+            self.cherry_on = True
+            self.cherry_tick = 10
+
+        if self.cherry_tick > 0:
+            self.cherry_tick -= 1
+        else:
+            self.cherry_on = False
 
         # move = self.pink_ghost.get_move_based_on_target(self.pink_ghost.next_pos(self._agent_location))
         # self.pink_ghost.move(move)
@@ -295,6 +307,15 @@ class GridPacMan(gym.Env):
             canvas,
             (255, 0, 0),
             self.red_ghost.render_obj
+        )
+
+        if self.cherry_on:
+            pygame.draw.circle(
+            canvas,
+            (255, 0, 0),
+            ((13 + 0.5) * pix_square_size[0],
+             (13 + 0.5) * pix_square_size[1]),
+            pix_square_size[1] / 3,
         )
 
         if self.render_mode == "human":
