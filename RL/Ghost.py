@@ -1,4 +1,5 @@
 import math
+import random
 import pygame
 
 
@@ -81,15 +82,8 @@ class Ghost():
 
     def next_pos(self, pac_pos):
         if (self.state == Ghost.Frightened):
-            match self.color:
-                case Ghost.RED:
-                    pass  # TODO: determine correct algorithm for each ghost
-                case Ghost.BLUE:
-                    pass  # TODO: determine correct algorithm for each ghost
-                case Ghost.PINK:
-                    pass  # TODO: determine correct algorithm for each ghost
-                case Ghost.ORANGE:
-                    pass  # TODO: determine correct algorithm for each ghost
+            return self.get_next_frighten_position(self)
+
         if (self.state == Ghost.Chase):
             match self.color:
                 case Ghost.RED:
@@ -110,6 +104,15 @@ class Ghost():
                     return self.get_next_scatter_pink_position()
                 case Ghost.ORANGE:
                     return self.get_next_scatter_orange_position()
+
+    def get_next_frighten_position(self):
+        possible_moves = self.get_possible_moves()
+        reverse = [-self.last_move[0], -self.last_move[1]]
+        for move in possible_moves:
+            if move == reverse:
+                possible_moves.remove(move)
+        new_move = possible_moves[random.randint(0, len(possible_moves))]
+        return new_move
 
     def get_next_chase_red_position(self, pac_pos):
         return self.coor_sum(pac_pos, [0, 0])
