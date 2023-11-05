@@ -86,10 +86,11 @@ class GridPacMan(gym.Env):
 
         # All the actions that the model can do at each step: Right, Up, Left, and Down
         self._action_to_direction = {
-            0: np.array([1, 0]),  # right
-            1: np.array([0, 1]),  # down
-            2: np.array([-1, 0]),  # left
-            3: np.array([0, -1]),  # up
+            0: np.array([0, 0]), # not moving
+            1: np.array([1, 0]),  # right
+            2: np.array([0, 1]),  # down
+            3: np.array([-1, 0]),  # left
+            4: np.array([0, -1]),  # up
         }
 
         # check that the render mode used is within the possible ones defined in metadata
@@ -127,6 +128,12 @@ class GridPacMan(gym.Env):
     def _get_obs(self):
         return {
             "pacbot_position": self._agent_location,
+            "pink_ghost_position": self.pink_ghost.position,
+            "blue_ghost_position": self.blue_ghost.position,
+            "orange_ghost_position": self.orange_ghost.position,
+            "red_ghost_position": self.red_ghost.position,
+            "state": self.state,
+            "cherry_on": self.cherry_on
         }
 
     def _get_info(self):
@@ -211,7 +218,7 @@ class GridPacMan(gym.Env):
                 self.orange_ghost.set_state(Ghost.Ghost.Chase)
 
         for ghost in self.ghosts:
-            if self._agent_location == ghost.position:
+            if (self._agent_location == ghost.position).all():
                 if (self.state == GridPacMan.powerup):
                     ghost.reset()
                     reward += 200
@@ -283,6 +290,15 @@ class GridPacMan(gym.Env):
                             (pix_square_size[1] * (i+0.5),
                              pix_square_size[0] * (j+0.5)),
                             pix_square_size[1] / 5,
+                        )
+                    case GridPacMan.O:
+                        # draw powerups as white circles
+                        pygame.draw.circle(
+                            canvas,
+                            (255, 255, 255),
+                            (pix_square_size[1] * (i+0.5),
+                             pix_square_size[0] * (j+0.5)),
+                            pix_square_size[1] / 4,
                         )
                     case GridPacMan.v:
                         # draw empty spaces as black squares, needed to overwrite the color of previous spaces after they have been traversed
