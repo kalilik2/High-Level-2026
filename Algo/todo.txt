@@ -1,0 +1,5 @@
+1. write calculate score
+2. write function to figure out what state we are in
+3. potentially write constructors for pacmanstate
+4. maybe move some ghost functions to SSS? not sure (probs not)
+5. write copy/operator= tmrw

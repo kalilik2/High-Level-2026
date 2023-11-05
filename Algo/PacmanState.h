@@ -17,11 +17,9 @@ class PacmanState {
 
     private:
     
-    enum Direction { RIGHT, UP, LEFT, DOWN };    
+    Direction direction_;
 
-    enum GameState { BASE, CHERRYONE, CHERRYTWO, POWERUP, FREIGHTENED };
-
-    PacmanState::GameState game_state_;
+    GameState game_state_;
 
     pair<int,int> position_;
 
@@ -31,15 +29,13 @@ class PacmanState {
 
     int powerups_;
 
-    PacmanState::Direction direction_;
-
     int freightened_time_;
 
     int cherry_time_;
 
     vector<vector<int>> grid_;
 
-    double score_;
+    float score_;
 
     Ghost red_;
 
@@ -59,56 +55,32 @@ class PacmanState {
     public:
 
     // DEFAULT Constructor
-    PacmanState() {
-        game_state_ = BASE;
-        position_ = make_pair(13, 13);
-        pellets_ = 0;
-        cherries_ = 0;
-        powerups_ = 0;
-        direction_ = RIGHT;
-        freightened_time_ = 0;
-        cherry_time_ = 0;
-        // grid
-        score_ = 0.0;
-        red_;
-        blue_;
-        yellow_;
-        orange_;
-        depth_ = 0;
-        status_ = true;
-        parent_ = nullptr;
-    }
+    PacmanState();
 
-    PacmanState(PacmanState::GameState game_state, pair<int,int> position, int pellets, int cherries, int powerups, PacmanState::Direction direction,
+    PacmanState(GameState game_state, pair<int,int> position, int pellets, int cherries, int powerups, 
+        Direction direction, int freightened_time, int cherry_time, vector<vector<int>> grid, double score, 
+        Ghost red, Ghost blue, Ghost yellow, Ghost orange, int depth, bool status, PacmanState* parent);
 
-    int freightened_time_;
+    PacmanState(pair<int, int> pos);
 
-    int cherry_time_;
+    void setGameState(GameState game_state);
 
-    vector<vector<int>> grid_;
+    void reset();
 
-    double score_;
+    bool getStatus();
 
-    Ghost red_;
+    GameState getGameState();
 
-    Ghost blue_;
+    vector<pair<int, int>> getNeighbors();
 
-    Ghost yellow_;
+    float calculateScore();
 
-    Ghost orange_;
+    void setDepth(int d);
 
-    int depth_;
+    int getDepth();
 
-    PacmanState* parent_) {
+    // PacmanState* (parent_);
 
-    }
-
-    bool operator=() const {
-
-    }
-
-    
-
-
+    void operator=(const PacmanState& rhs) const;
 
 };

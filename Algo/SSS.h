@@ -27,12 +27,11 @@ class SSS {
 
         Ghost pink_;
 
-        PacmanState pacman_;
+        PacmanState* pacman_;
 
     public:
         vector<pair<int, int>> generatePath(int depth);
 
-        // enum GameState {BASE, CHERRYONE, CHERRYTWO, POWERUP, FREIGHTENED};
-
-
+        SSS(); // defualt constructor, not used
+        SSS(PacmanState * pac, Ghost red, Ghost blue, Ghost yellow, Ghost pink);
 };
