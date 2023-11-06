@@ -37,20 +37,25 @@ class Ghost():
         self.last_move = Ghost.direction['up']
         self.render_obj = None
         self.pix_square_size = pix_square_size
+        self.rgb_color = None
 
         match self.color:
             case Ghost.RED:
                 # TODO: determine correct position for each ghost
                 self.position = [13, 12]
+                self.rgb_color = (255, 0, 0)
             case Ghost.BLUE:
                 # TODO: determine correct position for each ghost
                 self.position = [14, 12]
+                self.rgb_color = (0, 255, 255)
             case Ghost.PINK:
                 # TODO: determine correct position for each ghost
                 self.position = [14, 14]
+                self.rgb_color = (255, 184, 255)
             case Ghost.ORANGE:
                 # TODO: determine correct position for each ghost
-                self.position = [14, 11]
+                self.position = [13, 11]
+                self.rgb_color = (255, 184, 82)
 
         self.render_obj = pygame.Rect(
             (pix_square_size[1] * self.position[0],
@@ -82,7 +87,7 @@ class Ghost():
 
     def next_pos(self, pac_pos):
         if (self.state == Ghost.Frightened):
-            return self.get_next_frighten_position(self)
+            return self.get_next_frighten_position()
 
         if (self.state == Ghost.Chase):
             match self.color:
@@ -111,8 +116,8 @@ class Ghost():
         for move in possible_moves:
             if move == reverse:
                 possible_moves.remove(move)
-        new_move = possible_moves[random.randint(0, len(possible_moves))]
-        return new_move
+        new_move = random.choice(possible_moves)
+        return self.coor_sum(new_move,self.position)
 
     def get_next_chase_red_position(self, pac_pos):
         return self.coor_sum(pac_pos, [0, 0])

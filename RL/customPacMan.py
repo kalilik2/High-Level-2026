@@ -21,33 +21,60 @@ class GridPacMan(gym.Env):
 
     # grid containing the arena layout. It isn't in the right direction so rotation is needed.
     mapping = np.rot90([
-        [I, I, I, I, I, I, I, I, I, I, I, I, e, e, e, I, I, I, e, e, e, I, I, I, I, I, I, I, I, I, I],
-        [I, o, o, o, o, I, I, O, o, o, o, I, e, e, e, I, v, I, e, e, e, I, o, o, o, o, o, O, o, o, I],
-        [I, o, I, I, o, I, I, o, I, I, o, I, e, e, e, I, v, I, e, e, e, I, o, I, I, o, I, I, I, o, I],
-        [I, o, I, I, o, o, o, o, I, I, o, I, e, e, e, I, v, I, e, e, e, I, o, I, I, o, I, I, I, o, I],
-        [I, o, I, I, o, I, I, I, I, I, o, I, e, e, e, I, v, I, e, e, e, I, o, I, I, o, I, I, I, o, I],
-        [I, o, I, I, o, I, I, I, I, I, o, I, I, I, I, I, I, I, I, I, I, I, o, I, I, o, I, I, I, o, I],
-        [I, o, I, I, o, o, o, o, o, o, o, o, o, o, o, o, o, o, o, o, o, o, o, o, o, o, o, o, o, o, I],
-        [I, o, I, I, I, I, I, o, I, I, o, I, I, I, I, I, v, I, I, I, I, I, I, I, I, o, I, I, I, o, I],
-        [I, o, I, I, I, I, I, o, I, I, o, I, I, I, I, I, v, I, I, I, I, I, I, I, I, o, I, I, I, o, I],
-        [I, o, I, I, o, o, o, o, I, I, o, v, v, v, v, v, v, v, v, v, I, I, o, o, o, o, I, I, I, o, I],
-        [I, o, I, I, o, I, I, o, I, I, o, I, I, v, I, I, I, I, I, v, I, I, o, I, I, o, I, I, I, o, I],
-        [I, o, I, I, o, I, I, o, I, I, o, I, I, v, I, n, n, n, I, v, I, I, o, I, I, o, I, I, I, o, I],
-        [I, o, o, o, o, I, I, o, o, o, o, I, I, v, I, n, n, n, I, v, v, v, o, I, I, o, o, o, o, o, I],
-        [I, o, I, I, I, I, I, v, I, I, I, I, I, v, I, n, n, n, n, v, I, I, I, I, I, o, I, I, I, I, I],
-        [I, o, I, I, I, I, I, v, I, I, I, I, I, v, I, n, n, n, n, v, I, I, I, I, I, o, I, I, I, I, I],
-        [I, o, o, o, o, I, I, o, o, o, o, I, I, v, I, n, n, n, I, v, v, v, o, I, I, o, o, o, o, o, I],
-        [I, o, I, I, o, I, I, o, I, I, o, I, I, v, I, n, n, n, I, v, I, I, o, I, I, o, I, I, I, o, I],
-        [I, o, I, I, o, I, I, o, I, I, o, I, I, v, I, I, I, I, I, v, I, I, o, I, I, o, I, I, I, o, I],
-        [I, o, I, I, o, o, o, o, I, I, o, v, v, v, v, v, v, v, v, v, I, I, o, o, o, o, I, I, I, o, I],
-        [I, o, I, I, I, I, I, o, I, I, o, I, I, I, I, I, v, I, I, I, I, I, I, I, I, o, I, I, I, o, I],
-        [I, o, I, I, I, I, I, o, I, I, o, I, I, I, I, I, v, I, I, I, I, I, I, I, I, o, I, I, I, o, I],
-        [I, o, I, I, o, o, o, o, o, o, o, o, o, o, o, o, o, o, o, o, o, o, o, o, o, o, o, o, o, o, I],
-        [I, o, I, I, o, I, I, I, I, I, o, I, I, I, I, I, I, I, I, I, I, I, o, I, I, o, I, I, I, o, I],
-        [I, o, I, I, o, I, I, I, I, I, o, I, e, e, e, I, v, I, e, e, e, I, o, I, I, o, I, I, I, o, I],
-        [I, o, I, I, o, o, o, o, I, I, o, I, e, e, e, I, v, I, e, e, e, I, o, I, I, o, I, I, I, o, I],
-        [I, o, I, I, o, I, I, o, I, I, o, I, e, e, e, I, v, I, e, e, e, I, o, I, I, o, I, I, I, o, I],
-        [I, o, o, o, o, I, I, O, o, o, o, I, e, e, e, I, v, I, e, e, e, I, o, o, o, o, o, O, o, o, I],
+        [I, I, I, I, I, I, I, I, I, I, I, I, e, e, e, I,
+            I, I, e, e, e, I, I, I, I, I, I, I, I, I, I],
+        [I, o, o, o, o, I, I, O, o, o, o, I, e, e, e, I,
+            v, I, e, e, e, I, o, o, o, o, o, O, o, o, I],
+        [I, o, I, I, o, I, I, o, I, I, o, I, e, e, e, I,
+            v, I, e, e, e, I, o, I, I, o, I, I, I, o, I],
+        [I, o, I, I, o, o, o, o, I, I, o, I, e, e, e, I,
+            v, I, e, e, e, I, o, I, I, o, I, I, I, o, I],
+        [I, o, I, I, o, I, I, I, I, I, o, I, e, e, e, I,
+            v, I, e, e, e, I, o, I, I, o, I, I, I, o, I],
+        [I, o, I, I, o, I, I, I, I, I, o, I, I, I, I, I,
+            I, I, I, I, I, I, o, I, I, o, I, I, I, o, I],
+        [I, o, I, I, o, o, o, o, o, o, o, o, o, o, o, o,
+            o, o, o, o, o, o, o, o, o, o, o, o, o, o, I],
+        [I, o, I, I, I, I, I, o, I, I, o, I, I, I, I, I,
+            v, I, I, I, I, I, I, I, I, o, I, I, I, o, I],
+        [I, o, I, I, I, I, I, o, I, I, o, I, I, I, I, I,
+            v, I, I, I, I, I, I, I, I, o, I, I, I, o, I],
+        [I, o, I, I, o, o, o, o, I, I, o, v, v, v, v, v,
+            v, v, v, v, I, I, o, o, o, o, I, I, I, o, I],
+        [I, o, I, I, o, I, I, o, I, I, o, I, I, v, I, I,
+            I, I, I, v, I, I, o, I, I, o, I, I, I, o, I],
+        [I, o, I, I, o, I, I, o, I, I, o, I, I, v, I, n,
+            n, n, I, v, I, I, o, I, I, o, I, I, I, o, I],
+        [I, o, o, o, o, I, I, o, o, o, o, I, I, v, I, n,
+            n, n, I, v, v, v, o, I, I, o, o, o, o, o, I],
+        [I, o, I, I, I, I, I, v, I, I, I, I, I, v, I, n,
+            n, n, n, v, I, I, I, I, I, o, I, I, I, I, I],
+        [I, o, I, I, I, I, I, v, I, I, I, I, I, v, I, n,
+            n, n, n, v, I, I, I, I, I, o, I, I, I, I, I],
+        [I, o, o, o, o, I, I, o, o, o, o, I, I, v, I, n,
+            n, n, I, v, v, v, o, I, I, o, o, o, o, o, I],
+        [I, o, I, I, o, I, I, o, I, I, o, I, I, v, I, n,
+            n, n, I, v, I, I, o, I, I, o, I, I, I, o, I],
+        [I, o, I, I, o, I, I, o, I, I, o, I, I, v, I, I,
+            I, I, I, v, I, I, o, I, I, o, I, I, I, o, I],
+        [I, o, I, I, o, o, o, o, I, I, o, v, v, v, v, v,
+            v, v, v, v, I, I, o, o, o, o, I, I, I, o, I],
+        [I, o, I, I, I, I, I, o, I, I, o, I, I, I, I, I,
+            v, I, I, I, I, I, I, I, I, o, I, I, I, o, I],
+        [I, o, I, I, I, I, I, o, I, I, o, I, I, I, I, I,
+            v, I, I, I, I, I, I, I, I, o, I, I, I, o, I],
+        [I, o, I, I, o, o, o, o, o, o, o, o, o, o, o, o,
+            o, o, o, o, o, o, o, o, o, o, o, o, o, o, I],
+        [I, o, I, I, o, I, I, I, I, I, o, I, I, I, I, I,
+            I, I, I, I, I, I, o, I, I, o, I, I, I, o, I],
+        [I, o, I, I, o, I, I, I, I, I, o, I, e, e, e, I,
+            v, I, e, e, e, I, o, I, I, o, I, I, I, o, I],
+        [I, o, I, I, o, o, o, o, I, I, o, I, e, e, e, I,
+            v, I, e, e, e, I, o, I, I, o, I, I, I, o, I],
+        [I, o, I, I, o, I, I, o, I, I, o, I, e, e, e, I,
+            v, I, e, e, e, I, o, I, I, o, I, I, I, o, I],
+        [I, o, o, o, o, I, I, O, o, o, o, I, e, e, e, I,
+            v, I, e, e, e, I, o, o, o, o, o, O, o, o, I],
         [I, I, I, I, I, I, I, I, I, I, I, I, e, e, e, I, I, I, e, e, e, I, I, I, I, I, I, I, I, I, I]], k=2)
 
     # defines all accepted render modes and setup the default render fps
@@ -86,7 +113,7 @@ class GridPacMan(gym.Env):
 
         # All the actions that the model can do at each step: Right, Up, Left, and Down
         self._action_to_direction = {
-            0: np.array([0, 0]), # not moving
+            0: np.array([0, 0]),  # not moving
             1: np.array([1, 0]),  # right
             2: np.array([0, 1]),  # down
             3: np.array([-1, 0]),  # left
@@ -322,35 +349,29 @@ class GridPacMan(gym.Env):
         )
 
         # draw the ghosts
-        pygame.draw.rect(
-            canvas,
-            (255, 184, 255),
-            self.pink_ghost.render_obj
-        )
-        pygame.draw.rect(
-            canvas,
-            (0, 255, 255),
-            self.blue_ghost.render_obj
-        )
-        pygame.draw.rect(
-            canvas,
-            (255, 184, 82),
-            self.orange_ghost.render_obj
-        )
-        pygame.draw.rect(
-            canvas,
-            (255, 0, 0),
-            self.red_ghost.render_obj
-        )
+        for ghost in self.ghosts:
+            if ghost.state == Ghost.Ghost.Frightened:
+                pygame.draw.rect(
+                    canvas,
+                    (0, 0, 255),
+                    ghost.render_obj
+                )
+            else:
+                pygame.draw.rect(
+                    canvas,
+                    ghost.rgb_color,
+                    ghost.render_obj
+                )
+            
 
         if self.cherry_on:
             pygame.draw.circle(
-            canvas,
-            (255, 0, 0),
-            ((13 + 0.5) * pix_square_size[0],
-             (13 + 0.5) * pix_square_size[1]),
-            pix_square_size[1] / 3,
-        )
+                canvas,
+                (255, 0, 0),
+                ((13 + 0.5) * pix_square_size[0],
+                 (13 + 0.5) * pix_square_size[1]),
+                pix_square_size[1] / 3,
+            )
 
         if self.render_mode == "human":
             # The following line copies our drawings from `canvas` to the visible window
