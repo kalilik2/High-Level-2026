@@ -170,7 +170,7 @@ class GridPacMan(gym.Env):
         super().reset(seed=seed)
 
         # fixed starting position
-        self._agent_location = [13, 17]
+        self._agent_location = np.array([13, 17])
 
         self.lives = 3
 
@@ -204,7 +204,7 @@ class GridPacMan(gym.Env):
                 reward += 50  # reward in in-game points
                 self.total_pellet_count -= 1
                 self.state = GridPacMan.powerup
-                self.power_tick = 10
+                self.power_tick = 30 #TODO: match power tick with real time seconds
                 for ghost in self.ghosts:
                     ghost.set_state(Ghost.Ghost.Frightened)
             if GridPacMan.mapping[new_pos[0], new_pos[1]] == GridPacMan.v:
@@ -232,16 +232,16 @@ class GridPacMan(gym.Env):
                     ghost.next_pos(self._agent_location))
                 ghost.move(move)
 
-            if (self.pink_ghost.position == [1, 1]):
+            if (self.pink_ghost.position == np.array([1, 1])).all():
                 self.pink_ghost.set_state(Ghost.Ghost.Chase)
 
-            if (self.blue_ghost.position == [26, 29]):
+            if (self.blue_ghost.position == np.array([26, 29])).all():
                 self.blue_ghost.set_state(Ghost.Ghost.Chase)
 
-            if (self.red_ghost.position == [26, 1]):
+            if (self.red_ghost.position == np.array([26, 1])).all():
                 self.red_ghost.set_state(Ghost.Ghost.Chase)
 
-            if (self.orange_ghost.position == [0, 20]):
+            if (self.orange_ghost.position == np.array([0, 20])).all():
                 self.orange_ghost.set_state(Ghost.Ghost.Chase)
 
         for ghost in self.ghosts:
@@ -253,7 +253,7 @@ class GridPacMan(gym.Env):
                 self.lives -= 1
                 for ghost in self.ghosts:
                     ghost.reset()
-                self._agent_location = [13, 17]
+                self._agent_location = np.array([13, 17])
                 break
 
         terminated = False
@@ -395,9 +395,14 @@ class GridPacMan(gym.Env):
 
 if __name__ == "__main__":
     # can be used for testing the class internally
-    count = 0
-    for row in GridPacMan.mapping:
-        for node in row:
-            if node == GridPacMan.o:
-                count += 1
-    print(count)
+    # count = 0
+    # for row in GridPacMan.mapping:
+    #     for node in row:
+    #         if node == GridPacMan.o:
+    #             count += 1
+    # print(count)
+    a = np.array([0,1])
+    b = np.array([2,0])
+    c = np.subtract(a,b)
+    print(2*c)
+
