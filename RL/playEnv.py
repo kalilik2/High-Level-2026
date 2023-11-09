@@ -11,12 +11,12 @@ key_mapping = {
 }
 
 register(
-    id='customPacMan-v0',
+    id='customPacMan-v1',
     entry_point='customPacMan:GridPacMan',
     max_episode_steps=300,
 )
 
-env = gym.make('customPacMan-v0', render_mode="rgb_array")
+env = gym.make('customPacMan-v1', render_mode="rgb_array")
 
 env.reset()
 

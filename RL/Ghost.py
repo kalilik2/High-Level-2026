@@ -77,7 +77,7 @@ class Ghost():
                 self.position = np.array([14, 14])
             case Ghost.ORANGE:
                 # TODO: determine correct position for each ghost
-                self.position = np.array([14, 11])
+                self.position = np.array([13, 11])
         self.render_obj = pygame.Rect(
             (self.pix_square_size[1] * self.position[0],
              self.pix_square_size[0] * self.position[1]),

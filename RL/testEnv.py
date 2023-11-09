@@ -3,7 +3,7 @@ from customPacMan import GridPacMan
 import gym
 
 register(
-    id='customPacMan-v0',
+    id='customPacMan-v1',
     entry_point='customPacMan:GridPacMan',
     max_episode_steps=300,
 )

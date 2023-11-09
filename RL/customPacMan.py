@@ -223,6 +223,11 @@ class GridPacMan(gym.Env):
             self.power_tick -= 1
         else:
             self.state = GridPacMan.normal
+            for ghost in self.ghosts:
+                if (ghost.state != Ghost.Ghost.Scatter):
+                    ghost.state = Ghost.Ghost.Chase
+
+        print(self.power_tick)
 
         # move = self.pink_ghost.get_move_based_on_target(self.pink_ghost.next_pos(self._agent_location))
         # self.pink_ghost.move(move)
@@ -245,7 +250,7 @@ class GridPacMan(gym.Env):
                 self.orange_ghost.set_state(Ghost.Ghost.Chase)
 
         for ghost in self.ghosts:
-            if (self._agent_location == ghost.position).all():
+            if (self._agent_location == ghost.position).all() or (self._agent_location == np.subtract(ghost.position,ghost.last_move)).all():
                 if (self.state == GridPacMan.powerup):
                     ghost.reset()
                     reward += 200
