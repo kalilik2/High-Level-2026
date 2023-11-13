@@ -6,6 +6,7 @@
 #include <cmath>
 #include "grid.h"
 #include "PacmanState.h"
+#include "variables.h"
 
 #include <queue>
 #include <map>
@@ -16,10 +17,6 @@ using namespace std;
 
 class Ghost {
 public:
-        
-    enum Direction {
-        right, up, left, down
-    };
 
     enum Color {
         red, blue, pink, orange
@@ -32,9 +29,10 @@ public:
     Ghost();
     Ghost(std::pair<int, int> ghostLoc, Direction ghostDir, Color ghostColor, GhostState ghostState);
     Ghost( Ghost & g);
+
+    void resetGhost();
         
     std::pair<int, int> getGhostLocation();
-    // Ghost operator=(const Ghost& rhs);
 
     Direction getGhostDirection();
 
@@ -43,10 +41,6 @@ public:
     GhostState getGhostState();
 
     void changeGhostState(GhostState new_state);
-
-
-    // Ghost(std::pair<int, int> ghostLoc, std::pair<int, int> scatterLoc, std::pair<int, int> pacPos, Ghost::Direction facing, Ghost::GhostState state); 
-    // GETTERS
     
     Direction getDirection( std::pair<int, int> prevPos, std::pair<int, int> newPos);
     std::vector<std::vector<int>> getGrid();
@@ -55,32 +49,31 @@ public:
 
     // CALCULATING FUNCTIONS, WILL MOST LIKELY MOVE TO DIFFERENT CLASS
     // THE PACMANSTATE::DIRECTION CAUSES ERRORS FOR NOW, BUT WE WILL FIX LATER
-    std::pair<std::pair<int, int>, Ghost::Direction> get_move_based_on_target(std::pair<int, int> target);
-    std::pair<std::pair<int, int>, Ghost::Direction> _get_next_pink_chase_move(std::pair<int, int> pacbotPos, PacmanState::Direction pacbotDirection);
-    std::pair<std::pair<int, int>, Ghost::Direction> _get_next_red_chase_move(std::pair<int, int> pacbotPos);
-    std::pair<std::pair<int, int>, Ghost::Direction> _get_next_orange_chase_move(std::pair<int, int> pacbotPos);
-    std::pair<std::pair<int, int>, Ghost::Direction> _get_next_blue_chase_move(std::pair<int, int> pacbotPos, PacmanState::Direction pacbotDirection, Ghost red);
+    std::pair<std::pair<int, int>, Direction> get_move_based_on_target(std::pair<int, int> target);
+    std::pair<std::pair<int, int>, Direction> _get_next_pink_chase_move(std::pair<int, int> pacbotPos, Direction pacbotDirection);
+    std::pair<std::pair<int, int>, Direction> _get_next_red_chase_move(std::pair<int, int> pacbotPos);
+    std::pair<std::pair<int, int>, Direction> _get_next_orange_chase_move(std::pair<int, int> pacbotPos);
+    std::pair<std::pair<int, int>, Direction> _get_next_blue_chase_move(std::pair<int, int> pacbotPos, Direction pacbotDirection, Ghost red);
     vector<pair<int, int>> bfsPathSingle(pair<int, int> start, pair<int, int> goal, vector<vector<int>> grid);
-    vector<pair<int, int>> getNeighborsGhost(pair<int, int> node, vector<vector<int>> grid);
+    vector<pair<int, int>> getNeighborsGhost(pair<int, int> node);
 
-    // UNFINISHED/DIFFERENT STATE
-    // void /* some return type for get scatter move*/ get_next_scatter_move();
+    // larger functions
     std::pair<std::pair<int, int>, Direction> _get_next_scatter_move();
-    std::pair<std::pair<int, int>, Ghost::Direction> _get_next_frightened_move();
-    std::pair<std::pair<int, int> , Ghost::Direction > _get_next_state_move(std::pair<int, int> pacbotPos, PacmanState::Direction pacbotDirection, Ghost red_ghost);
+    std::pair<std::pair<int, int>, Direction> _get_next_frightened_move();
+    std::pair<std::pair<int, int> , Direction > _get_next_state_move(std::pair<int, int> pacbotPos, Direction pacbotDirection, Ghost red_ghost);
 
     // UTILITY FUNCTIONS
-    void ghostMove(std::pair<int, int> pair);
+    void ghostMove(std::pair<int, int> move);
     double get_euclidian_distance(std::pair<int, int> pos_a, std::pair<int, int> pos_b);
     std::vector<std::pair<int, int>> find_possible_moves();
     bool is_move_legal(std::pair<int, int> move);
+
     
 private:
-
     std::pair<int, int> curGhostLocation;
-    Ghost::Direction direction_facing;
+    Direction direction_facing;
     Ghost::Color ghost_color;
-    Ghost::GhostState current_ghost_state; //tells us what mode the ghosts are in (frightened, chase, scatter)        
+    Ghost::GhostState current_ghost_state; // (frightened, chase, scatter)        
     std::pair<int, int> scatterLocation;
 };
     

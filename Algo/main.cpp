@@ -11,13 +11,13 @@ int main() {
 
     PacmanState* pac = new PacmanState();
 
-    Ghost red = new Ghost();
+    Ghost red;
 
-    Ghost blue = new Ghost();
+    Ghost blue;
 
-    Ghost yellow = new Ghost();
+    Ghost yellow;
 
-    Ghost pink = new Ghost();
+    Ghost pink;
 
     pac->setGameState(GameState::base);
     

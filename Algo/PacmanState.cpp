@@ -114,8 +114,19 @@ int PacmanState::getDepth() { return depth_; }
 
 GameState PacmanState::getGameState() { return game_state_; }
 
-vector<pair<int, int>> PacmanState::getNeighbors() {
- // TO DO
+vector<PacmanState*> PacmanState::getNeighbors() {
+    vector<pair<int, int>> four_neighbors = { {position_.first + 1, position_.second}, {position_.first - 1, position_.second}, 
+        {position_.first, position_.second + 1}, {position_.first, position_.second - 1}  };
+
+    if (game_state_ == )
+    
+    for (auto elem : four_neighbors) {
+        // check if the position is valid
+        if (elem.first < 0 || elem.first > 27 || elem.second < 0 || elem.second > 27) {
+            continue;
+        }
+        // if valid, create a new PacmanState and push it to the vector
+    }
 }
 
 float PacmanState::calculateScore() {
@@ -127,6 +138,51 @@ float PacmanState::calculateScore() {
 
 // }
 
-void PacmanState::operator=(const PacmanState& rhs) const {
+void PacmanState::setPosition(pair<int, int> pos) {
+    position_ = pos;
+}
 
+pair<int, int> PacmanState::getPosition() {
+    return position_;
+}
+
+PacmanState* PacmanState::getParent() {
+    return parent_;
+
+}
+
+void PacmanState::operator=(const PacmanState& rhs) {
+    this->direction_ = rhs.direction_;
+
+    this->game_state_ = rhs.game_state_;
+
+    this->position_ = rhs.position_;
+
+    this->pellets_ = rhs.pellets_;
+
+    this->cherries_ = rhs.cherries_;
+
+    this->powerups_ = rhs.powerups_;
+
+    this->freightened_time_ = rhs.freightened_time_;
+
+    this->cherry_time_ = rhs.cherry_time_;
+
+    this->grid_ = rhs.grid_;
+
+    this->score_ = rhs.score_;
+
+    this->red_ = rhs.red_;
+
+    this->blue_ = rhs.blue_;
+
+    this->yellow_ = rhs.yellow_;
+
+    this->orange_ = rhs.orange_;
+
+    this->depth_ = rhs.depth_;
+
+    this->status_ = rhs.status_;
+
+    this->parent_ = rhs.parent_;
 }
