@@ -15,8 +15,7 @@ using namespace std;
 
 class PacmanState {
 
-    private:
-    
+private:
     Direction direction_;
 
     GameState game_state_;
@@ -50,10 +49,8 @@ class PacmanState {
     bool status_;
 
     PacmanState* parent_;
-
     
-    public:
-
+public:
     // DEFAULT Constructor
     PacmanState();
 
@@ -71,7 +68,7 @@ class PacmanState {
 
     GameState getGameState();
 
-    vector<pair<int, int>> getNeighbors();
+    vector<PacmanState*> getNeighbors();
 
     float calculateScore();
 
@@ -79,8 +76,11 @@ class PacmanState {
 
     int getDepth();
 
-    // PacmanState* (parent_);
+    void setPosition(pair<int, int> pos);
 
-    void operator=(const PacmanState& rhs) const;
+    pair<int, int> getPosition();
 
+    PacmanState* getParent();
+
+    void operator=(const PacmanState& rhs);
 };
