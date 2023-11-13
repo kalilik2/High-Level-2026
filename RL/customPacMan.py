@@ -210,14 +210,14 @@ class GridPacMan(gym.Env):
             if GridPacMan.mapping[new_pos[0], new_pos[1]] == GridPacMan.v:
                 self._agent_location = new_pos
 
-        if self._agent_location == np.array([13,13]).all():
-            reward += 50
-            self.cherry_on = False
-            self.cherry_tick = 0
-
         if self.total_pellet_count == 244 - 70 or self.total_pellet_count == 244 - 170:
             self.cherry_on = True
             self.cherry_tick = 10
+
+        if self._agent_location == np.array([13,13]).all() and self.cherry_on:
+            reward += 50
+            self.cherry_on = False
+            self.cherry_tick = 0
 
         if self.cherry_tick > 0:
             self.cherry_tick -= 1
