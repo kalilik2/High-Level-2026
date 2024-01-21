@@ -109,7 +109,7 @@ class GridPacMan(gym.Env):
             }
         )
 
-        self.action_space = spaces.Discrete(4)
+        self.action_space = spaces.Discrete(5)
 
         # All the actions that the model can do at each step: Right, Up, Left, and Down
         self._action_to_direction = {
