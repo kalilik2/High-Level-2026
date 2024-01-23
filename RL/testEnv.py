@@ -8,7 +8,7 @@ register(
     max_episode_steps=300,
 )
 
-env = gym.make('customPacMan-v0', render_mode="human")
+env = gym.make('customPacMan-v1', render_mode="human")
 
 env.reset()
 

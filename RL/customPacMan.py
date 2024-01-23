@@ -13,13 +13,14 @@ class GridPacMan(gym.Env):
     # Variables used in the arena grid
     I = 1  # wall
     o = 2  # pellet
-    e = 3  # unreachable
+    e = 3  # empty space
     O = 4  # powerpoint
     n = 5  # untouchable
     P = 6  # pacbot
     v = 7  # visited
 
     # grid containing the arena layout. It isn't in the right direction so rotation is needed.
+    # Our coordinates have the (0,0) origin at the top left. Positive x direction is to the right, positive y direction is to the bottom
     mapping = np.rot90([
         [I, I, I, I, I, I, I, I, I, I, I, I, e, e, e, I,
             I, I, e, e, e, I, I, I, I, I, I, I, I, I, I],
@@ -80,6 +81,17 @@ class GridPacMan(gym.Env):
     # defines all accepted render modes and setup the default render fps
     metadata = {"render_modes": ["human", "rgb_array"], "render_fps": 4}
 
+    # Position constants
+    agent_init_pos = np.array([14, 23])
+    cherry_location = np.array([13, 17])
+    pink_scatter_target = np.array([1, 1])
+    blue_scatter_target = np.array([26, 29])
+    red_scatter_target = np.array([26, 1])
+    orange_scatter_target = np.array([0, 20])
+
+    # Other constants
+    max_pellet_count = 244
+
     def __init__(self, render_mode=None) -> None:
         self.width = len(GridPacMan.mapping)  # width in number of nodes
         self.height = len(GridPacMan.mapping[0])  # height in number of nodes
@@ -89,7 +101,7 @@ class GridPacMan(gym.Env):
         self.step_tick = 0
 
         self.lives = 3
-        self.total_pellet_count = 244
+        self.total_pellet_count = GridPacMan.max_pellet_count
         self.state = GridPacMan.normal
         self.power_tick = 0
 
@@ -170,7 +182,7 @@ class GridPacMan(gym.Env):
         super().reset(seed=seed)
 
         # fixed starting position
-        self._agent_location = np.array([13, 17])
+        self._agent_location = GridPacMan.agent_init_pos
 
         self.lives = 3
 
@@ -182,6 +194,41 @@ class GridPacMan(gym.Env):
 
         return observation, info
 
+    def agent_step_update(self, new_pos):
+        match GridPacMan.mapping[new_pos[0], new_pos[1]]:
+            case GridPacMan.o:
+                # if PacBot goes on a pellet, reward increases and mark the space as empty
+                GridPacMan.mapping[new_pos[0], new_pos[1]] = GridPacMan.v
+                self._agent_location = new_pos
+                self.total_pellet_count -= 1
+                return 10 # reward in in-game points
+            case GridPacMan.O:
+                # if PacBot goes on a powerup, reward increases and mark the space as empty
+                GridPacMan.mapping[new_pos[0], new_pos[1]] = GridPacMan.v
+                self._agent_location = new_pos
+                self.total_pellet_count -= 1
+                self.state = GridPacMan.powerup
+                self.power_tick = 30  # TODO: match power tick with real time seconds
+                for ghost in self.ghosts:
+                    ghost.set_state(Ghost.Ghost.Frightened)
+                return 50
+            case GridPacMan.v:
+                self._agent_location = new_pos
+        return 0
+
+    def agent_ghost_collision_check(self):
+        for ghost in self.ghosts:
+            if (self._agent_location == ghost.position).all() or (self._agent_location == np.subtract(ghost.position, ghost.last_move)).all():
+                if (self.state == GridPacMan.powerup):
+                    ghost.reset()
+                    reward += 200
+                    continue
+                self.lives -= 1
+                for ghost in self.ghosts:
+                    ghost.reset()
+                self._agent_location = GridPacMan.agent_init_pos
+                break
+
     def step(self, action):
         direction = self._action_to_direction[action]
 
@@ -191,31 +238,15 @@ class GridPacMan(gym.Env):
         # validate the movement. Only allow if the PacBot is moving to an empty space or a space with pellet / powerup
         # Also make sure the PacBot won't get out of the arena
         if (new_pos[0] <= self.width - 1 and new_pos[0] >= 0 and new_pos[1] <= self.height - 1 and new_pos[1] >= 0):
-            if (GridPacMan.mapping[new_pos[0], new_pos[1]] == GridPacMan.o):
-                # if PacBot goes on a pellet, reward increases and mark the space as empty
-                GridPacMan.mapping[new_pos[0], new_pos[1]] = GridPacMan.v
-                self._agent_location = new_pos
-                reward += 10  # reward in in-game points
-                self.total_pellet_count -= 1
-            if GridPacMan.mapping[new_pos[0], new_pos[1]] == GridPacMan.O:
-                # if PacBot goes on a powerup, reward increases and mark the space as empty
-                GridPacMan.mapping[new_pos[0], new_pos[1]] = GridPacMan.v
-                self._agent_location = new_pos
-                reward += 50  # reward in in-game points
-                self.total_pellet_count -= 1
-                self.state = GridPacMan.powerup
-                self.power_tick = 30 #TODO: match power tick with real time seconds
-                for ghost in self.ghosts:
-                    ghost.set_state(Ghost.Ghost.Frightened)
-            if GridPacMan.mapping[new_pos[0], new_pos[1]] == GridPacMan.v:
-                self._agent_location = new_pos
+            reward += self.agent_step_update(new_pos)
 
-        if self.total_pellet_count == 244 - 70 or self.total_pellet_count == 244 - 170:
+        # turn on cherry at set pellet counts
+        if self.total_pellet_count == GridPacMan.max_pellet_count - 70 or self.total_pellet_count == GridPacMan.max_pellet_count - 170:
             self.cherry_on = True
             self.cherry_tick = 10
 
-        if self._agent_location == np.array([13,13]).all() and self.cherry_on:
-            reward += 50
+        if (self._agent_location == GridPacMan.cherry_location).all() and self.cherry_on:
+            reward += 100
             self.cherry_on = False
             self.cherry_tick = 0
 
@@ -232,37 +263,27 @@ class GridPacMan(gym.Env):
                 if (ghost.state != Ghost.Ghost.Scatter):
                     ghost.state = Ghost.Ghost.Chase
 
-        # move = self.pink_ghost.get_move_based_on_target(self.pink_ghost.next_pos(self._agent_location))
-        # self.pink_ghost.move(move)
         if self.step_tick % 2 == 0:
             for ghost in self.ghosts:
                 move = ghost.get_move_based_on_target(
                     ghost.next_pos(self._agent_location))
                 ghost.move(move)
 
-            if (self.pink_ghost.position == np.array([1, 1])).all():
+            # TODO: check proper exit from scatter mode
+
+            if (self.pink_ghost.position == GridPacMan.pink_scatter_target).all():
                 self.pink_ghost.set_state(Ghost.Ghost.Chase)
 
-            if (self.blue_ghost.position == np.array([26, 29])).all():
+            if (self.blue_ghost.position == GridPacMan.blue_scatter_target).all():
                 self.blue_ghost.set_state(Ghost.Ghost.Chase)
 
-            if (self.red_ghost.position == np.array([26, 1])).all():
+            if (self.red_ghost.position == GridPacMan.red_scatter_target).all():
                 self.red_ghost.set_state(Ghost.Ghost.Chase)
 
-            if (self.orange_ghost.position == np.array([0, 20])).all():
+            if (self.orange_ghost.position == GridPacMan.orange_scatter_target).all():
                 self.orange_ghost.set_state(Ghost.Ghost.Chase)
 
-        for ghost in self.ghosts:
-            if (self._agent_location == ghost.position).all() or (self._agent_location == np.subtract(ghost.position,ghost.last_move)).all():
-                if (self.state == GridPacMan.powerup):
-                    ghost.reset()
-                    reward += 200
-                    continue
-                self.lives -= 1
-                for ghost in self.ghosts:
-                    ghost.reset()
-                self._agent_location = np.array([13, 17])
-                break
+        self.agent_ghost_collision_check()
 
         terminated = False
 
@@ -282,6 +303,49 @@ class GridPacMan(gym.Env):
     def render(self):
         if self.render_mode == "rgb_array":
             return self._render_frame()
+
+    def render_node(self, i, j, canvas, pix_square_size):
+        match GridPacMan.mapping[i][j]:
+            case GridPacMan.I:
+                # draw walls as blue squares
+                pygame.draw.rect(
+                    canvas,
+                    (31, 35, 105),
+                    pygame.Rect(
+                        (pix_square_size[1] * i,
+                            pix_square_size[0] * j),
+                        (pix_square_size[1], pix_square_size[0]),
+                    ),
+                )
+            case GridPacMan.o:
+                # draw pellets as orange circles
+                pygame.draw.circle(
+                    canvas,
+                    (245, 161, 66),
+                    (pix_square_size[1] * (i+0.5),
+                        pix_square_size[0] * (j+0.5)),
+                    pix_square_size[1] / 5,
+                )
+            case GridPacMan.O:
+                # draw powerups as white circles
+                pygame.draw.circle(
+                    canvas,
+                    (255, 255, 255),
+                    (pix_square_size[1] * (i+0.5),
+                        pix_square_size[0] * (j+0.5)),
+                    pix_square_size[1] / 4,
+                )
+            case GridPacMan.v:
+                # draw empty spaces as black squares, needed to overwrite the color of previous spaces after they have been traversed
+                pygame.draw.rect(
+                    canvas,
+                    (0, 0, 0),
+                    pygame.Rect(
+                        (pix_square_size[1] * i,
+                            pix_square_size[0] * j),
+                        (pix_square_size[1], pix_square_size[0]),
+                    ),
+                )
 
     def _render_frame(self):
         # renders the visualization under human mode
@@ -305,47 +369,7 @@ class GridPacMan(gym.Env):
         # fill the arena based on the arena mapping array
         for i in range(0, self.width):
             for j in range(0, self.height):
-                match GridPacMan.mapping[i][j]:
-                    case GridPacMan.I:
-                        # draw walls as blue squares
-                        pygame.draw.rect(
-                            canvas,
-                            (31, 35, 105),
-                            pygame.Rect(
-                                (pix_square_size[1] * i,
-                                 pix_square_size[0] * j),
-                                (pix_square_size[1], pix_square_size[0]),
-                            ),
-                        )
-                    case GridPacMan.o:
-                        # draw pellets as orange circles
-                        pygame.draw.circle(
-                            canvas,
-                            (245, 161, 66),
-                            (pix_square_size[1] * (i+0.5),
-                             pix_square_size[0] * (j+0.5)),
-                            pix_square_size[1] / 5,
-                        )
-                    case GridPacMan.O:
-                        # draw powerups as white circles
-                        pygame.draw.circle(
-                            canvas,
-                            (255, 255, 255),
-                            (pix_square_size[1] * (i+0.5),
-                             pix_square_size[0] * (j+0.5)),
-                            pix_square_size[1] / 4,
-                        )
-                    case GridPacMan.v:
-                        # draw empty spaces as black squares, needed to overwrite the color of previous spaces after they have been traversed
-                        pygame.draw.rect(
-                            canvas,
-                            (0, 0, 0),
-                            pygame.Rect(
-                                (pix_square_size[1] * i,
-                                 pix_square_size[0] * j),
-                                (pix_square_size[1], pix_square_size[0]),
-                            ),
-                        )
+                self.render_node(i, j, canvas, pix_square_size)
 
         # draw the PacBot as yellow circle
         pygame.draw.circle(
@@ -370,7 +394,6 @@ class GridPacMan(gym.Env):
                     ghost.rgb_color,
                     ghost.render_obj
                 )
-            
 
         if self.cherry_on:
             pygame.draw.circle(
@@ -403,14 +426,4 @@ class GridPacMan(gym.Env):
 
 if __name__ == "__main__":
     # can be used for testing the class internally
-    # count = 0
-    # for row in GridPacMan.mapping:
-    #     for node in row:
-    #         if node == GridPacMan.o:
-    #             count += 1
-    # print(count)
-    a = np.array([0,1])
-    b = np.array([2,0])
-    c = np.subtract(a,b)
-    print(2*c)
-
+    print(GridPacMan.mapping)

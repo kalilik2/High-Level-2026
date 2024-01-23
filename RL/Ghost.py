@@ -29,6 +29,12 @@ class Ghost():
 
     states = [Frightened, Chase, Scatter]
 
+    # Position Constants
+    red_init_pos = np.array([13, 12])
+    blue_init_pos = np.array([14, 12])
+    pink_init_pos = np.array([14, 14])
+    orange_init_pos = np.array([13, 11])
+
     def __init__(self, color, mapping, pix_square_size) -> None:
         assert color in Ghost.colors
         self.color = color
@@ -43,19 +49,19 @@ class Ghost():
         match self.color:
             case Ghost.RED:
                 # TODO: determine correct position for each ghost
-                self.position = np.array([13, 12])
+                self.position = Ghost.red_init_pos
                 self.rgb_color = (255, 0, 0)
             case Ghost.BLUE:
                 # TODO: determine correct position for each ghost
-                self.position = np.array([14, 12])
+                self.position = Ghost.blue_init_pos
                 self.rgb_color = (0, 255, 255)
             case Ghost.PINK:
                 # TODO: determine correct position for each ghost
-                self.position = np.array([14, 14])
+                self.position = Ghost.pink_init_pos
                 self.rgb_color = (255, 184, 255)
             case Ghost.ORANGE:
                 # TODO: determine correct position for each ghost
-                self.position = np.array([13, 11])
+                self.position = Ghost.orange_init_pos
                 self.rgb_color = (255, 184, 82)
 
         self.render_obj = pygame.Rect(
@@ -68,16 +74,16 @@ class Ghost():
         match self.color:
             case Ghost.RED:
                 # TODO: determine correct position for each ghost
-                self.position = np.array([13, 12])
+                self.position = Ghost.red_init_pos
             case Ghost.BLUE:
                 # TODO: determine correct position for each ghost
-                self.position = np.array([14, 12])
+                self.position = Ghost.blue_init_pos
             case Ghost.PINK:
                 # TODO: determine correct position for each ghost
-                self.position = np.array([14, 14])
+                self.position = Ghost.pink_init_pos
             case Ghost.ORANGE:
                 # TODO: determine correct position for each ghost
-                self.position = np.array([13, 11])
+                self.position = Ghost.orange_init_pos
         self.render_obj = pygame.Rect(
             (self.pix_square_size[1] * self.position[0],
              self.pix_square_size[0] * self.position[1]),
@@ -123,14 +129,14 @@ class Ghost():
         return 2*np.subtract(pac_pos, self.position)
 
     def get_next_chase_pink_position(self, pac_pos):
-        if (self.last_move == np.array([1, 0])).all():
+        if (self.last_move == Ghost.direction['right']).all():
             # TODO: check if the position is opposite to original example
             return np.add(pac_pos, np.array([4, 0]))
-        elif (self.last_move == np.array([0, 1])).all():
+        elif (self.last_move == Ghost.direction['down']).all():
             return np.add(pac_pos, np.array([0, 4]))
-        elif (self.last_move == np.array([-1, 0])).all():
+        elif (self.last_move == Ghost.direction['left']).all():
             return np.add(pac_pos, np.array([-4, 0]))
-        elif (self.last_move == np.array([0, -1])).all():
+        elif (self.last_move == Ghost.direction['up']).all():
             return np.add(pac_pos, np.array([0, -4]))
 
     def get_next_chase_orange_position(self, pac_pos):
