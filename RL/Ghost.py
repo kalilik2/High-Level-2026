@@ -30,10 +30,17 @@ class Ghost():
     states = [Frightened, Chase, Scatter]
 
     # Position Constants
-    red_init_pos = np.array([13, 12])
-    blue_init_pos = np.array([14, 12])
-    pink_init_pos = np.array([14, 14])
-    orange_init_pos = np.array([13, 11])
+    red_init_pos = np.array([13,11])
+    blue_init_pos = np.array([12, 15])
+    pink_init_pos = np.array([14, 15])
+    orange_init_pos = np.array([15, 15])
+    respawn_pos = np.array([12,15])
+
+    # Starting path list
+    blue_init_path = [np.array([12,13]),np.array([12,14]),np.array([12,15]),np.array([12,14]),np.array([12,13]),np.array([12,14]),np.array([12,15]),np.array([12,14]),np.array([12,13]),np.array([12,14]),np.array([12,15]),np.array([12,14]),np.array([12,13]),np.array([12,14]),np.array([12,15]),np.array([12,14]),np.array([12,13]),np.array([12,14]),np.array([12,15]),np.array([13,15]),np.array([13,14]),np.array([13,13]),np.array([13,12]),np.array([13,11])]
+    pink_init_path = [np.array([14,13]),np.array([14,12]),np.array([14,11])]
+    orange_init_path = [np.array([15,13]),np.array([15,14]),np.array([15,15]),np.array([15,14]),np.array([15,13]),np.array([15,14]),np.array([15,15]),np.array([15,14]),np.array([15,13]),np.array([15,14]),np.array([15,15]),np.array([15,14]),np.array([15,13]),np.array([15,14]),np.array([15,15]),np.array([15,14]),np.array([15,13]),np.array([15,14]),np.array([15,15]),np.array([15,14]),np.array([15,13]),np.array([15,14]),np.array([15,15]),np.array([15,14]),np.array([15,13]),np.array([15,14]),np.array([15,15]),np.array([15,14]),np.array([15,13]),np.array([15,14]),np.array([15,15]),np.array([15,14]),np.array([15,13]),np.array([15,14]),np.array([15,15]),np.array([14,15]),np.array([14,14]),np.array([14,13]),np.array([14,12]),np.array([14,11])]
+    respawn_path_template = []
 
     def __init__(self, color, mapping, pix_square_size) -> None:
         assert color in Ghost.colors
@@ -45,22 +52,19 @@ class Ghost():
         self.render_obj = None
         self.pix_square_size = pix_square_size
         self.rgb_color = None
+        self.respawn_path = []
 
         match self.color:
             case Ghost.RED:
-                # TODO: determine correct position for each ghost
                 self.position = Ghost.red_init_pos
                 self.rgb_color = (255, 0, 0)
             case Ghost.BLUE:
-                # TODO: determine correct position for each ghost
                 self.position = Ghost.blue_init_pos
                 self.rgb_color = (0, 255, 255)
             case Ghost.PINK:
-                # TODO: determine correct position for each ghost
                 self.position = Ghost.pink_init_pos
                 self.rgb_color = (255, 184, 255)
             case Ghost.ORANGE:
-                # TODO: determine correct position for each ghost
                 self.position = Ghost.orange_init_pos
                 self.rgb_color = (255, 184, 82)
 
@@ -73,16 +77,12 @@ class Ghost():
     def reset(self):
         match self.color:
             case Ghost.RED:
-                # TODO: determine correct position for each ghost
                 self.position = Ghost.red_init_pos
             case Ghost.BLUE:
-                # TODO: determine correct position for each ghost
                 self.position = Ghost.blue_init_pos
             case Ghost.PINK:
-                # TODO: determine correct position for each ghost
                 self.position = Ghost.pink_init_pos
             case Ghost.ORANGE:
-                # TODO: determine correct position for each ghost
                 self.position = Ghost.orange_init_pos
         self.render_obj = pygame.Rect(
             (self.pix_square_size[1] * self.position[0],
@@ -92,7 +92,28 @@ class Ghost():
         self.state = Ghost.Scatter
         self.last_move = Ghost.direction['up']
 
+    def trace_path_list(self,path_list:list):
+        if (len(path_list) != 0):
+            print(str(self.color)+" tracing"+str(len(path_list)))
+            return path_list.pop(0)
+        return np.array([-1,-1])
+
     def next_pos(self, pac_pos):
+        # starting behavior trace
+        match self.color:
+            case Ghost.BLUE:
+                trace_pos = self.trace_path_list(Ghost.blue_init_path)
+                if (trace_pos != np.array([-1,-1])).all():
+                    return trace_pos
+            case Ghost.PINK:
+                trace_pos = self.trace_path_list(Ghost.pink_init_path)
+                if (trace_pos != np.array([-1,-1])).all():
+                    return trace_pos
+            case Ghost.ORANGE:
+                trace_pos = self.trace_path_list(Ghost.orange_init_path)
+                if (trace_pos != np.array([-1,-1])).all():
+                    return trace_pos
+        
         if (self.state == Ghost.Frightened):
             return self.get_next_frighten_position()
 

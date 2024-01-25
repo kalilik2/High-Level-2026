@@ -217,6 +217,7 @@ class GridPacMan(gym.Env):
         return 0
 
     def agent_ghost_collision_check(self):
+        # TODO: collision with last move is kinda glitchy
         for ghost in self.ghosts:
             if (self._agent_location == ghost.position).all() or (self._agent_location == np.subtract(ghost.position, ghost.last_move)).all():
                 if (self.state == GridPacMan.powerup):
