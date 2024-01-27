@@ -2,7 +2,7 @@ import gym
 from gym import spaces
 import pygame
 import numpy as np
-import Ghost
+from ghostAgent import Ghost
 
 
 class GridPacMan(gym.Env):
@@ -91,6 +91,7 @@ class GridPacMan(gym.Env):
 
     # Other constants
     max_pellet_count = 244
+    state_swap_times = [35, 135, 170, 270, 295, 395, 420]
 
     def __init__(self, render_mode=None) -> None:
         self.width = len(GridPacMan.mapping)  # width in number of nodes
@@ -99,6 +100,7 @@ class GridPacMan(gym.Env):
         self.window_height = self.height * 20  # height of window in pixels
 
         self.step_tick = 0
+        self.state_tick = 0
 
         self.lives = 3
         self.total_pellet_count = GridPacMan.max_pellet_count
@@ -147,21 +149,21 @@ class GridPacMan(gym.Env):
             self.window_width / self.width,
             self.window_height / self.height
         )
-        self.pink_ghost = Ghost.Ghost(
-            Ghost.Ghost.PINK, GridPacMan.mapping, pix_square_size)
-        self.pink_ghost.set_state(Ghost.Ghost.Scatter)
+        self.pink_ghost = Ghost(
+            Ghost.PINK, GridPacMan.mapping, pix_square_size)
+        self.pink_ghost.set_state(Ghost.Scatter)
 
-        self.blue_ghost = Ghost.Ghost(
-            Ghost.Ghost.BLUE, GridPacMan.mapping, pix_square_size)
-        self.blue_ghost.set_state(Ghost.Ghost.Scatter)
+        self.blue_ghost = Ghost(
+            Ghost.BLUE, GridPacMan.mapping, pix_square_size)
+        self.blue_ghost.set_state(Ghost.Scatter)
 
-        self.red_ghost = Ghost.Ghost(
-            Ghost.Ghost.RED, GridPacMan.mapping, pix_square_size)
-        self.red_ghost.set_state(Ghost.Ghost.Scatter)
+        self.red_ghost = Ghost(
+            Ghost.RED, GridPacMan.mapping, pix_square_size)
+        self.red_ghost.set_state(Ghost.Scatter)
 
-        self.orange_ghost = Ghost.Ghost(
-            Ghost.Ghost.ORANGE, GridPacMan.mapping, pix_square_size)
-        self.orange_ghost.set_state(Ghost.Ghost.Scatter)
+        self.orange_ghost = Ghost(
+            Ghost.ORANGE, GridPacMan.mapping, pix_square_size)
+        self.orange_ghost.set_state(Ghost.Scatter)
 
         self.ghosts = [self.pink_ghost,self.red_ghost, self.blue_ghost, self.orange_ghost] 
 
@@ -222,7 +224,7 @@ class GridPacMan(gym.Env):
                 self.state = GridPacMan.powerup
                 self.power_tick = 30  # TODO: match power tick with real time seconds
                 for ghost in self.ghosts:
-                    ghost.set_state(Ghost.Ghost.Frightened)
+                    ghost.set_state(Ghost.Frightened)
                 return 50
             case GridPacMan.v:
                 self._agent_location = new_pos
@@ -245,6 +247,19 @@ class GridPacMan(gym.Env):
                 self._agent_location = GridPacMan.agent_init_pos
                 break
         return reward
+
+    def state_swap_check(self):
+        if self.state_tick in GridPacMan.state_swap_times:
+            if self.ghosts[0].state == Ghost.Chase:
+                print("swap to Scatter")
+                for ghost in self.ghosts:
+                    ghost.state = Ghost.Scatter
+            else:
+                print("swap to chase")
+                for ghost in self.ghosts:
+                    ghost.state = Ghost.Chase
+            
+                
 
     def step(self, action):
         direction = self._action_to_direction[action]
@@ -277,28 +292,19 @@ class GridPacMan(gym.Env):
         else:
             self.state = GridPacMan.normal
             for ghost in self.ghosts:
-                if (ghost.state != Ghost.Ghost.Scatter):
-                    ghost.state = Ghost.Ghost.Chase
+                if (ghost.state != Ghost.Scatter):
+                    ghost.state = Ghost.Chase
 
         if self.step_tick % 2 == 0:
             for ghost in self.ghosts:
                 move = ghost.get_move_based_on_target(
                     ghost.next_pos(self._agent_location))
                 ghost.move(move)
+            # TODO: fix ghost import repetition
+            if self.ghosts[0].state != Ghost.Frightened:
+                self.state_swap_check()
+                self.state_tick += 1
 
-            # TODO: check proper exit from scatter mode
-
-            if (self.pink_ghost.position == GridPacMan.pink_scatter_target).all():
-                self.pink_ghost.set_state(Ghost.Ghost.Chase)
-
-            if (self.blue_ghost.position == GridPacMan.blue_scatter_target).all():
-                self.blue_ghost.set_state(Ghost.Ghost.Chase)
-
-            if (self.red_ghost.position == GridPacMan.red_scatter_target).all():
-                self.red_ghost.set_state(Ghost.Ghost.Chase)
-
-            if (self.orange_ghost.position == GridPacMan.orange_scatter_target).all():
-                self.orange_ghost.set_state(Ghost.Ghost.Chase)
 
         reward += self.agent_ghost_collision_check(direction)
 
@@ -399,7 +405,7 @@ class GridPacMan(gym.Env):
 
         # draw the ghosts
         for ghost in self.ghosts:
-            if ghost.state == Ghost.Ghost.Frightened:
+            if ghost.state == Ghost.Frightened:
                 pygame.draw.rect(
                     canvas,
                     (0, 0, 255),

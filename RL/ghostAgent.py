@@ -87,7 +87,6 @@ class Ghost():
 
     def trace_path_list(self,path_list:list):
         if (len(path_list) != 0):
-            print(str(self.color)+" tracing"+str(len(path_list)))
             return path_list.pop(0)
         return np.array([-1,-1])
 
@@ -234,7 +233,6 @@ class Ghost():
 
     def get_move_based_on_target(self, target):
         possible_moves = self.get_possible_moves()
-        print(self.color)
         best_move = possible_moves[0]
         best_dist = self.euclidian_dist(
             target, np.add(self.position, possible_moves[0]))
