@@ -140,11 +140,13 @@ class GridPacMan(gym.Env):
         self.window = None
         self.clock = None
 
+        self.build_ghosts()
+
+    def build_ghosts(self):
         pix_square_size = (
             self.window_width / self.width,
             self.window_height / self.height
         )
-
         self.pink_ghost = Ghost.Ghost(
             Ghost.Ghost.PINK, GridPacMan.mapping, pix_square_size)
         self.pink_ghost.set_state(Ghost.Ghost.Scatter)
@@ -161,8 +163,7 @@ class GridPacMan(gym.Env):
             Ghost.Ghost.ORANGE, GridPacMan.mapping, pix_square_size)
         self.orange_ghost.set_state(Ghost.Ghost.Scatter)
 
-        self.ghosts = [self.pink_ghost, self.red_ghost,
-                       self.blue_ghost, self.orange_ghost]
+        self.ghosts = [self.pink_ghost,self.red_ghost, self.blue_ghost, self.orange_ghost] 
 
     def _get_obs(self):
         return {
@@ -184,7 +185,18 @@ class GridPacMan(gym.Env):
         # fixed starting position
         self._agent_location = GridPacMan.agent_init_pos
 
+        self.step_tick = 0
+
         self.lives = 3
+        self.total_pellet_count = GridPacMan.max_pellet_count
+        self.state = GridPacMan.normal
+        self.power_tick = 0
+
+        self.cherry_on = False
+        self.cherry_tick = 0
+
+        # not sure if needed. But the new starting sequence makes that the normal ghost reset would be seen as respawn. Full reset require rebuilding the ghosts
+        self.build_ghosts()
 
         observation = self._get_obs()
         info = self._get_info()
@@ -216,19 +228,23 @@ class GridPacMan(gym.Env):
                 self._agent_location = new_pos
         return 0
 
-    def agent_ghost_collision_check(self):
-        # TODO: collision with last move is kinda glitchy
+    def agent_ghost_collision_check(self, agent_move):
+        reward = 0
         for ghost in self.ghosts:
-            if (self._agent_location == ghost.position).all() or (self._agent_location == np.subtract(ghost.position, ghost.last_move)).all():
+            heads_on = (ghost.last_move == -agent_move).all()
+            ghost_last_position = np.subtract(ghost.position, ghost.last_move)
+            if (self._agent_location == ghost.position).all() or (heads_on and(self._agent_location == ghost_last_position).all()):
                 if (self.state == GridPacMan.powerup):
                     ghost.reset()
                     reward += 200
                     continue
                 self.lives -= 1
                 for ghost in self.ghosts:
+                    # TODO: check respawn behavior after agent death for ghosts
                     ghost.reset()
                 self._agent_location = GridPacMan.agent_init_pos
                 break
+        return reward
 
     def step(self, action):
         direction = self._action_to_direction[action]
@@ -284,7 +300,7 @@ class GridPacMan(gym.Env):
             if (self.orange_ghost.position == GridPacMan.orange_scatter_target).all():
                 self.orange_ghost.set_state(Ghost.Ghost.Chase)
 
-        self.agent_ghost_collision_check()
+        reward += self.agent_ghost_collision_check(direction)
 
         terminated = False
 
@@ -428,3 +444,4 @@ class GridPacMan(gym.Env):
 if __name__ == "__main__":
     # can be used for testing the class internally
     print(GridPacMan.mapping)
+    print(-np.array([1,1]))
