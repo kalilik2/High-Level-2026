@@ -37,10 +37,10 @@ class Ghost():
     respawn_pos = np.array([12,15])
 
     # Starting path list
-    blue_init_path = [np.array([12,13]),np.array([12,14]),np.array([12,15]),np.array([12,14]),np.array([12,13]),np.array([12,14]),np.array([12,15]),np.array([12,14]),np.array([12,13]),np.array([12,14]),np.array([12,15]),np.array([12,14]),np.array([12,13]),np.array([12,14]),np.array([12,15]),np.array([12,14]),np.array([12,13]),np.array([12,14]),np.array([12,15]),np.array([13,15]),np.array([13,14]),np.array([13,13]),np.array([13,12]),np.array([13,11])]
-    pink_init_path = [np.array([14,13]),np.array([14,12]),np.array([14,11])]
-    orange_init_path = [np.array([15,13]),np.array([15,14]),np.array([15,15]),np.array([15,14]),np.array([15,13]),np.array([15,14]),np.array([15,15]),np.array([15,14]),np.array([15,13]),np.array([15,14]),np.array([15,15]),np.array([15,14]),np.array([15,13]),np.array([15,14]),np.array([15,15]),np.array([15,14]),np.array([15,13]),np.array([15,14]),np.array([15,15]),np.array([15,14]),np.array([15,13]),np.array([15,14]),np.array([15,15]),np.array([15,14]),np.array([15,13]),np.array([15,14]),np.array([15,15]),np.array([15,14]),np.array([15,13]),np.array([15,14]),np.array([15,15]),np.array([15,14]),np.array([15,13]),np.array([15,14]),np.array([15,15]),np.array([14,15]),np.array([14,14]),np.array([14,13]),np.array([14,12]),np.array([14,11])]
-    respawn_path_template = [np.array([12,13]),np.array([12,14]),np.array([12,15]),np.array([13,15]),np.array([13,14]),np.array([13,13]),np.array([13,12]),np.array([13,11])]
+    blue_init_path = [np.array([12,13]),np.array([12,14]),np.array([12,15]),np.array([12,14]),np.array([12,13]),np.array([12,14]),np.array([12,15]),np.array([12,14]),np.array([12,13]),np.array([12,14]),np.array([12,15]),np.array([12,14]),np.array([12,13]),np.array([12,14]),np.array([12,15]),np.array([12,14]),np.array([12,13]),np.array([12,14]),np.array([12,15]),np.array([13,15]),np.array([13,14]),np.array([13,13]),np.array([13,12]),np.array([13,11]),np.array([13,10])]
+    pink_init_path = [np.array([14,13]),np.array([14,12]),np.array([14,11]),np.array([14,10])]
+    orange_init_path = [np.array([15,13]),np.array([15,14]),np.array([15,15]),np.array([15,14]),np.array([15,13]),np.array([15,14]),np.array([15,15]),np.array([15,14]),np.array([15,13]),np.array([15,14]),np.array([15,15]),np.array([15,14]),np.array([15,13]),np.array([15,14]),np.array([15,15]),np.array([15,14]),np.array([15,13]),np.array([15,14]),np.array([15,15]),np.array([15,14]),np.array([15,13]),np.array([15,14]),np.array([15,15]),np.array([15,14]),np.array([15,13]),np.array([15,14]),np.array([15,15]),np.array([15,14]),np.array([15,13]),np.array([15,14]),np.array([15,15]),np.array([15,14]),np.array([15,13]),np.array([15,14]),np.array([15,15]),np.array([14,15]),np.array([14,14]),np.array([14,13]),np.array([14,12]),np.array([14,11]),np.array([14,10]),np.array([13,10]),np.array([12,10])]
+    respawn_path_template = [np.array([12,13]),np.array([12,14]),np.array([12,15]),np.array([13,15]),np.array([13,14]),np.array([13,13]),np.array([13,12]),np.array([13,11]),np.array([13,10])]
 
     def __init__(self, color, mapping, pix_square_size) -> None:
         assert color in Ghost.colors
@@ -53,6 +53,7 @@ class Ghost():
         self.pix_square_size = pix_square_size
         self.rgb_color = None
         self.respawn_path = []
+        self.start_path = []
 
         match self.color:
             case Ghost.RED:
@@ -61,18 +62,22 @@ class Ghost():
             case Ghost.BLUE:
                 self.position = Ghost.blue_init_pos
                 self.rgb_color = (0, 255, 255)
+                self.start_path += self.blue_init_path
             case Ghost.PINK:
                 self.position = Ghost.pink_init_pos
                 self.rgb_color = (255, 184, 255)
+                self.start_path += self.pink_init_path
             case Ghost.ORANGE:
                 self.position = Ghost.orange_init_pos
                 self.rgb_color = (255, 184, 82)
+                self.start_path += self.orange_init_path
 
         self.render_obj = pygame.Rect(
             (pix_square_size[1] * self.position[0],
              pix_square_size[0] * self.position[1]),
             (pix_square_size[1], pix_square_size[0]),
         )
+        print(self.color)
 
     def reset(self):
         self.position = Ghost.respawn_pos
@@ -96,19 +101,9 @@ class Ghost():
         if (trace_pos != np.array([-1,-1])).all():
             return trace_pos
         # starting behavior trace
-        match self.color:
-            case Ghost.BLUE:
-                trace_pos = self.trace_path_list(Ghost.blue_init_path)
-                if (trace_pos != np.array([-1,-1])).all():
-                    return trace_pos
-            case Ghost.PINK:
-                trace_pos = self.trace_path_list(Ghost.pink_init_path)
-                if (trace_pos != np.array([-1,-1])).all():
-                    return trace_pos
-            case Ghost.ORANGE:
-                trace_pos = self.trace_path_list(Ghost.orange_init_path)
-                if (trace_pos != np.array([-1,-1])).all():
-                    return trace_pos
+        trace_pos = self.trace_path_list(self.start_path)
+        if (trace_pos != np.array([-1,-1])).all():
+            return trace_pos
         
         if (self.state == Ghost.Frightened):
             return self.get_next_frighten_position()
@@ -147,7 +142,6 @@ class Ghost():
 
     def get_next_chase_pink_position(self, pac_pos):
         if (self.last_move == Ghost.direction['right']).all():
-            # TODO: check if the position is opposite to original example
             return np.add(pac_pos, np.array([4, 0]))
         elif (self.last_move == Ghost.direction['down']).all():
             return np.add(pac_pos, np.array([0, 4]))
@@ -247,8 +241,11 @@ class Ghost():
         possible_moves = []
         for key in Ghost.direction:
             new_pos = np.add(self.position, Ghost.direction[key])
-            if self.mapping[new_pos[0]][new_pos[1]] != Ghost.WALL:
-                possible_moves.append(key)
+            if self.mapping[new_pos[0]][new_pos[1]] == Ghost.WALL:
+                continue
+            if self.mapping[new_pos[0]][new_pos[1]] == Ghost.UNTOUCHABLE and len(self.respawn_path) == 0 and len(self.start_path) == 0:
+                continue
+            possible_moves.append(key)
         result = []
         for key in possible_moves:
             result.append(Ghost.direction[key])
@@ -278,4 +275,16 @@ def removearray(L,arr):
         L.pop(ind)
 
 if __name__ == "__main__":
-    pass
+    up = 0
+    down = 1
+    left = 2
+    orange_start_path = [((15,17),up),((15,16),down),((15,15),down),((15,16),up),((15,17),up),
+              ((15,16),down),((15,15),down),((15,16),up),((15,17),up),((15,16),down),
+              ((15,15),down),((15,16),up),((15,17),up),((15,16),down),((15,15),down),
+              ((15,16),up),((15,17),up),((15,16),down),((15,15),down),((15,16),up),
+              ((15,17),up),((15,16),down),((15,15),down),((15,16),up),((15,17),up),
+              ((15,16),down),((15,15),down),((15,16),up),((15,17),up),((15,16),down),
+              ((15,15),down),((15,16),up),((15,17),up),((15,16),down),((15,15),down),
+              ((14,15),left),((14,16),up),((14,17),up),((14,18),up),((14,19),up)]
+    print(len(Ghost.orange_init_path))
+    print(len(orange_start_path))

@@ -13,7 +13,7 @@ key_mapping = {
 register(
     id='customPacMan-v1',
     entry_point='customPacMan:GridPacMan',
-    max_episode_steps=300,
+    max_episode_steps=10000,
 )
 
 env = gym.make('customPacMan-v1', render_mode="rgb_array")

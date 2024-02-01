@@ -79,7 +79,7 @@ class GridPacMan(gym.Env):
         [I, I, I, I, I, I, I, I, I, I, I, I, e, e, e, I, I, I, e, e, e, I, I, I, I, I, I, I, I, I, I]], k=2)
 
     # defines all accepted render modes and setup the default render fps
-    metadata = {"render_modes": ["human", "rgb_array"], "render_fps": 4}
+    metadata = {"render_modes": ["human", "rgb_array"], "render_fps": 32}
 
     # Position constants
     agent_init_pos = np.array([14, 23])
@@ -92,6 +92,9 @@ class GridPacMan(gym.Env):
     # Other constants
     max_pellet_count = 244
     state_swap_times = [35, 135, 170, 270, 295, 395, 420]
+    state_swap_times = [l*2 for l in state_swap_times] #TODO: not sure if correct
+    power_tick_max = 80
+    cherry_tick_max = 20
 
     def __init__(self, render_mode=None) -> None:
         self.width = len(GridPacMan.mapping)  # width in number of nodes
@@ -222,7 +225,7 @@ class GridPacMan(gym.Env):
                 self._agent_location = new_pos
                 self.total_pellet_count -= 1
                 self.state = GridPacMan.powerup
-                self.power_tick = 30  # TODO: match power tick with real time seconds
+                self.power_tick = GridPacMan.power_tick_max
                 for ghost in self.ghosts:
                     ghost.set_state(Ghost.Frightened)
                 return 50
@@ -242,7 +245,6 @@ class GridPacMan(gym.Env):
                     continue
                 self.lives -= 1
                 for ghost in self.ghosts:
-                    # TODO: check respawn behavior after agent death for ghosts
                     ghost.reset()
                 self._agent_location = GridPacMan.agent_init_pos
                 break
@@ -275,7 +277,7 @@ class GridPacMan(gym.Env):
         # turn on cherry at set pellet counts
         if self.total_pellet_count == GridPacMan.max_pellet_count - 70 or self.total_pellet_count == GridPacMan.max_pellet_count - 170:
             self.cherry_on = True
-            self.cherry_tick = 10
+            self.cherry_tick = GridPacMan.cherry_tick_max
 
         if (self._agent_location == GridPacMan.cherry_location).all() and self.cherry_on:
             reward += 100
@@ -300,7 +302,6 @@ class GridPacMan(gym.Env):
                 move = ghost.get_move_based_on_target(
                     ghost.next_pos(self._agent_location))
                 ghost.move(move)
-            # TODO: fix ghost import repetition
             if self.ghosts[0].state != Ghost.Frightened:
                 self.state_swap_check()
                 self.state_tick += 1
@@ -422,8 +423,8 @@ class GridPacMan(gym.Env):
             pygame.draw.circle(
                 canvas,
                 (255, 0, 0),
-                ((13 + 0.5) * pix_square_size[0],
-                 (13 + 0.5) * pix_square_size[1]),
+                ((GridPacMan.cherry_location[0] + 0.5) * pix_square_size[0],
+                 (GridPacMan.cherry_location[1] + 0.5) * pix_square_size[1]),
                 pix_square_size[1] / 3,
             )
 
@@ -450,4 +451,4 @@ class GridPacMan(gym.Env):
 if __name__ == "__main__":
     # can be used for testing the class internally
     print(GridPacMan.mapping)
-    print(-np.array([1,1]))
+    #print([l*2 for l in GridPacMan.state_swap_times])
