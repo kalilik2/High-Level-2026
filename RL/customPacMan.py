@@ -79,7 +79,7 @@ class GridPacMan(gym.Env):
         [I, I, I, I, I, I, I, I, I, I, I, I, e, e, e, I, I, I, e, e, e, I, I, I, I, I, I, I, I, I, I]], k=2)
 
     # defines all accepted render modes and setup the default render fps
-    metadata = {"render_modes": ["human", "rgb_array"], "render_fps": 32}
+    metadata = {"render_modes": ["human", "rgb_array"], "render_fps": 6}
 
     # Position constants
     agent_init_pos = np.array([14, 23])
@@ -92,7 +92,7 @@ class GridPacMan(gym.Env):
     # Other constants
     max_pellet_count = 244
     state_swap_times = [35, 135, 170, 270, 295, 395, 420]
-    state_swap_times = [l*2 for l in state_swap_times] #TODO: not sure if correct
+    #tate_swap_times = [l*2 for l in state_swap_times] #TODO: not sure if correct
     power_tick_max = 80
     cherry_tick_max = 20
 
