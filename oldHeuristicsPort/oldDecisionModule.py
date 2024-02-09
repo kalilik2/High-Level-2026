@@ -39,7 +39,7 @@ class OldDecisionModule:
 
     def _find_paths_to_closest_ghosts(self, pac_loc):
         ghosts = self.state.ghosts
-        state_paths = [(ghost.isFrightened(), bfs(self.grid, pac_loc, (ghost.location.col, ghost.location.row), GHOST_CUTOFF)) for ghost in ghosts]
+        state_paths = [(ghost.isFrightened(), bfs(self.grid, pac_loc, (ghost.location.col, 30 - ghost.location.row), GHOST_CUTOFF)) for ghost in ghosts]
         return [sp for sp in state_paths if sp[1] is not None]
 
     def _find_distance_of_closest_pellet(self, target_loc):
@@ -127,7 +127,7 @@ class OldDecisionModule:
         #TODO check if prev_loc has correct x and y order and whether y value need to be re calculated
         if not self.state.pacmanLoc.at(col=self.previous_loc.col,row=self.previous_loc.row):
             if self.previous_loc is not None:
-                self.direction = self._get_direction((self.previous_loc.col, self.previous_loc.row), (self.state.pacmanLoc.col, self.state.pacmanLoc.row))
+                self.direction = self._get_direction((self.previous_loc.col, 30 - self.previous_loc.row), (self.state.pacmanLoc.col,30 - self.state.pacmanLoc.row))
             self.previous_loc = self.state.pacmanLoc if self.state else None
 
     def tick(self):
