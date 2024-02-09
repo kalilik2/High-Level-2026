@@ -86,6 +86,7 @@ class PacbotClient:
 		# Connect to the specified URL
 		try:
 			self.connection = connect(self.connectURL)
+			self.decisionModule.set_connection(self.connection)
 			self._socketOpen = True
 			self.state.setConnectionStatus(True)
 
@@ -141,7 +142,7 @@ class PacbotClient:
 				self.state.update(messageBytes)
 
 				# Write a response back to the server if necessary
-				if self.state.writeServerBuf and self.state.writeServerBuf[0].tick():
+				while self.state.writeServerBuf:
 					response: bytes = self.state.writeServerBuf.popleft().getBytes()
 					self.connection.send(response)
 

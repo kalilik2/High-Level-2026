@@ -8,6 +8,10 @@ from variables import *
 
 from operator import itemgetter
 
+from websockets.sync.client import ClientConnection
+
+from serverMessage import ServerMessage
+
 from search import bfs
 import copy
 from grid import grid
@@ -17,6 +21,8 @@ GHOST_WEIGHT = 0.35
 FRIGHTENED_GHOST_WEIGHT = .3 * GHOST_WEIGHT
 GHOST_CUTOFF = 10
 
+D_MESSAGES: list[bytes] = [b'w', b'a', b's', b'd', b'.']
+
 class OldDecisionModule:
     def __init__(self, state: GameState) -> None:
         # Game state object to store the game information
@@ -24,6 +30,9 @@ class OldDecisionModule:
         self.previous_loc = None
         self.direction = Directions.RIGHT
         self.grid = copy.deepcopy(grid)
+
+    def set_connection(self, connection: ClientConnection):
+        self.connection = connection
 
     def _get_direction(self, p_loc, next_loc):
         if p_loc[0] == next_loc[0]:
@@ -118,10 +127,12 @@ class OldDecisionModule:
 
     def _send_command_message_to_target(self, p_loc, target):
         direction = self._get_direction(p_loc, target)
-        self.state.queueAction(4,direction)
+        # self.state.queueAction(4,direction)
+        self.connection.send(ServerMessage(D_MESSAGES[direction], 4).getBytes())
 
     def _send_stop_command(self):
-        self.state.queueAction(4,Directions.NONE)
+        #self.state.queueAction(4,Directions.NONE)
+        self.connection.send(ServerMessage(D_MESSAGES[4], 4).getBytes())
 
     def update_state(self):
         #TODO check if prev_loc has correct x and y order and whether y value need to be re calculated
@@ -144,9 +155,9 @@ class OldDecisionModule:
 		# Receive values as long as we have access
         while self.state.isConnected():
 			# If the current messages haven't been sent out yet, skip this iteration
-            if len(self.state.writeServerBuf):
-                await asyncio.sleep(0)
-                continue
+            # if len(self.state.writeServerBuf):
+            #     await asyncio.sleep(0)
+            #     continue
 
 			# Lock the game state
             self.state.lock()
@@ -161,4 +172,4 @@ class OldDecisionModule:
             print('decided')
 
 			# Free up the event loop
-            await asyncio.sleep(0)
+            await asyncio.sleep(0.1)
