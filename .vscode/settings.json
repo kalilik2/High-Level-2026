@@ -1,0 +1,15 @@
+{
+    "files.associations": {
+        "__split_buffer": "cpp",
+        "__tree": "cpp",
+        "cmath": "cpp",
+        "compare": "cpp",
+        "deque": "cpp",
+        "map": "cpp",
+        "queue": "cpp",
+        "set": "cpp",
+        "string": "cpp",
+        "type_traits": "cpp",
+        "vector": "cpp"
+    }
+}

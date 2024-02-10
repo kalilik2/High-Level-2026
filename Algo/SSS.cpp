@@ -20,10 +20,19 @@ vector<pair<int,int>> SSS::generatePath(int depth) {
 
         for (auto elem : neighbors)
         {
+<<<<<<< HEAD
             PacmanState* p = explore;
 
             /* do getters or copy constructor*/
             p->parent_ = explore;
+=======
+            PacmanState* p;
+            p->parent_ = explore;
+
+            /* do getters or copy constructor*/
+            p->parent_ = explore;
+
+>>>>>>> 88a3e983d18987aea3b53d7bfd582dec4c46366d
             /* the new PacmanState should be almost identical to the parent except for new coord */
             
             p->update(elem); // updating all the private members like state, position, grid
@@ -43,6 +52,7 @@ vector<pair<int,int>> SSS::generatePath(int depth) {
         }
     }
     //Path Finding part after we build queue
+<<<<<<< HEAD
     vector<PacmanState*> bestPath;
     PacmanState* bestChild = final_positions.top();
     while (bestChild->getDepth() != 0)
@@ -52,5 +62,18 @@ vector<pair<int,int>> SSS::generatePath(int depth) {
     }
     pacman_ = bestChild;
     return bestPath;
+=======
+    //vector<PacmanState*> bestPath;
+    vector<pair<int, int>> bestPathPositions;
+    PacmanState* bestChild = final_positions.top();
+    while (bestChild->getDepth() != 0)
+    {
+        pair<int, int> bestChildPosition = bestChild->getPosition();
+        bestPathPositions.insert(bestPathPositions.begin(), bestChildPosition); // end->start, insert at beginning
+        bestChild = bestChild->getParent();
+    }
+    pacman_ = bestChild; // set pacman to the best child for the next generate path call 
+    return bestPathPositions;
+>>>>>>> 88a3e983d18987aea3b53d7bfd582dec4c46366d
 }
 

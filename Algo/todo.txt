@@ -2,4 +2,14 @@
 2. write function to figure out what state we are in
 3. potentially write constructors for pacmanstate
 4. maybe move some ghost functions to SSS? not sure (probs not)
+<<<<<<< HEAD
 5. write copy/operator= tmrw
+=======
+5. write copy/operator= 
+
+
+
+
+
+Once we're done, modify the algo to account for each ghost's state
+>>>>>>> 88a3e983d18987aea3b53d7bfd582dec4c46366d
