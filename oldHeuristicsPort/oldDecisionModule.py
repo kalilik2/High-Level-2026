@@ -1,6 +1,8 @@
 # Asyncio (for concurrency)
 import asyncio
 
+import socket
+
 # Game state
 from gameState import *
 
@@ -30,6 +32,8 @@ class OldDecisionModule:
         self.previous_loc = None
         self.direction = Directions.RIGHT
         self.grid = copy.deepcopy(grid)
+        self.sock = socket.socket()
+        self.sock.connect(("raspberrypi.local",1234))
 
     def set_connection(self, connection: ClientConnection):
         self.connection = connection
@@ -134,6 +138,22 @@ class OldDecisionModule:
         #self.state.queueAction(4,Directions.NONE)
         self.connection.send(ServerMessage(D_MESSAGES[4], 4).getBytes())
 
+    def _send_socket_command_to_target(self, p_loc, target):
+        direction = self._get_direction(p_loc, target)
+        match direction:
+            case Directions.UP:
+                direction = 'n'
+            case Directions.DOWN:
+                direction = 's'
+            case Directions.LEFT:
+                direction = 'w'
+            case Directions.RIGHT:
+                direction = 'e'
+        self.sock.send(direction)
+
+    def _send_socket_stop_command(self):
+        self.sock.send('x')
+
     def update_state(self):
         #TODO check if prev_loc has correct x and y order and whether y value need to be re calculated
         if not self.state.pacmanLoc.at(col=self.previous_loc.col,row=self.previous_loc.row):
@@ -147,9 +167,9 @@ class OldDecisionModule:
             p_loc = (self.state.pacmanLoc.col, 30-self.state.pacmanLoc.row)
             next_loc = self._find_best_target(p_loc)
             if next_loc != p_loc:
-                self._send_command_message_to_target(p_loc, next_loc)
+                self._send_socket_command_to_target(p_loc, next_loc)
                 return
-        self._send_stop_command()
+        self._send_socket_stop_command()
 
     async def decisionLoop(self) -> None:
 		# Receive values as long as we have access
