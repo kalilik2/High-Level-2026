@@ -9,45 +9,47 @@ using namespace std;
 
 int main() {
 
-    PacmanState pac;
+    PacmanState* pac = new PacmanState();
 
-    Ghost red;
+    Ghost red = new Ghost();
 
-    Ghost blue;
+    Ghost blue = new Ghost();
 
-    Ghost yellow;
+    Ghost yellow = new Ghost();
 
-    Ghost pink;
+    Ghost pink = new Ghost();
 
-    GameState state = GameState::base;
-
-    int lives = 3;
+    pac->setGameState(GameState::base);
+    
+    int lives = 3; // not needed for server testing - Just check for dead or alive state 
 
     while (lives > 0) {
 
-        SSS obj = new SSS(pac, red, blue, yellow, pink, state);
+        SSS obj(pac, red, blue, yellow, pink);
 
-        while (pacman.status == alive) {
+        while (pac->getStatus()) { // might need to change this to a getter since alive_ will be private
 
             vector<pair<int,int>> path = obj.generatePath(4);
 
             // Feed to LL
             // pac = newPacmanState(/*retrieve info from server*/);
             // 4 ghosts = newGhost(/*retrieve info from server*/)
-
+            // potentially set the SSS obj with new pac and ghosts
         }
 
         lives--;
 
-        pac.reset();
+        pac->reset();
 
         red.reset();
 
         blue.reset();
 
         yellow.reset();
+        
+        pink.reset();
 
-        state = GameState::base;
+        pac->setGameState(GameState::base);
 
     }
 
