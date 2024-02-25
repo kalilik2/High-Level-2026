@@ -33,7 +33,7 @@ class OldDecisionModule:
         self.direction = Directions.RIGHT
         self.grid = copy.deepcopy(grid)
         self.sock = socket.socket()
-        self.sock.connect(("raspberrypi.local",1234))
+        self.sock.connect(("192.168.0.100",1234))
 
     def set_connection(self, connection: ClientConnection):
         self.connection = connection
@@ -126,6 +126,9 @@ class OldDecisionModule:
 
     def _update_game_state(self):
         p_loc = (self.state.pacmanLoc.col, 30-self.state.pacmanLoc.row)
+        print(p_loc)
+        if p_loc[0] < 0 or p_loc[1] < 0 or p_loc[0] >= len(self.grid) or p_loc[1] >= len(self.grid[0]):
+            return
         if self.grid[p_loc[0]][p_loc[1]] in [o, O]:
             self.grid[p_loc[0]][p_loc[1]] = e
 
@@ -142,17 +145,17 @@ class OldDecisionModule:
         direction = self._get_direction(p_loc, target)
         match direction:
             case Directions.UP:
-                direction = 'n'
+                direction = b'n'
             case Directions.DOWN:
-                direction = 's'
+                direction = b's'
             case Directions.LEFT:
-                direction = 'w'
+                direction = b'w'
             case Directions.RIGHT:
-                direction = 'e'
+                direction = b'e'
         self.sock.send(direction)
 
     def _send_socket_stop_command(self):
-        self.sock.send('x')
+        self.sock.send(b'x')
 
     def update_state(self):
         #TODO check if prev_loc has correct x and y order and whether y value need to be re calculated
@@ -162,14 +165,19 @@ class OldDecisionModule:
             self.previous_loc = self.state.pacmanLoc if self.state else None
 
     def tick(self):
+        if self.state.gameMode == GameModes.PAUSED:
+            self.sock.send(b'p')
+            return
         if self.state:
             self._update_game_state()
             p_loc = (self.state.pacmanLoc.col, 30-self.state.pacmanLoc.row)
             next_loc = self._find_best_target(p_loc)
             if next_loc != p_loc:
+                #self._send_command_message_to_target(p_loc, next_loc)
                 self._send_socket_command_to_target(p_loc, next_loc)
                 return
         self._send_socket_stop_command()
+        #self._send_stop_command()
 
     async def decisionLoop(self) -> None:
 		# Receive values as long as we have access
