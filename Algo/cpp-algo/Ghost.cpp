@@ -1,18 +1,10 @@
 #include "Ghost.h"
-<<<<<<< HEAD
-    // do nothing
-
-Ghost::Ghost() {}
-
-Ghost::Ghost(std::pair<int, int> ghostLoc, Ghost::Direction ghostDir, Ghost::Color ghostColor, Ghost::GhostState ghostState) {
-=======
 
 // reset the ghosts within the box
 
 Ghost::Ghost() {}
 
 Ghost::Ghost(std::pair<int, int> ghostLoc, Direction ghostDir, Ghost::Color ghostColor, Ghost::GhostState ghostState) {
->>>>>>> 88a3e983d18987aea3b53d7bfd582dec4c46366d
     curGhostLocation = ghostLoc;
     direction_facing = ghostDir;
     ghost_color = ghostColor;
@@ -36,8 +28,6 @@ Ghost::Ghost(Ghost & g){
     scatterLocation = g.scatterLocation;
 }
 
-<<<<<<< HEAD
-=======
 // reset function
 void Ghost::resetGhost()
 {
@@ -60,17 +50,12 @@ void Ghost::resetGhost()
     this->current_ghost_state = chase;
 }
 
->>>>>>> 88a3e983d18987aea3b53d7bfd582dec4c46366d
 // several getters
 pair<int, int> Ghost::getGhostLocation() {
     return curGhostLocation;
 }
 
-<<<<<<< HEAD
-Ghost::Direction Ghost::getGhostDirection() {
-=======
 Direction Ghost::getGhostDirection() {
->>>>>>> 88a3e983d18987aea3b53d7bfd582dec4c46366d
     return direction_facing;
 }
 
@@ -90,21 +75,6 @@ bool Ghost::ghostInN() {
     return (GRID[curGhostLocation.first][curGhostLocation.second] = 5);
 }
 
-<<<<<<< HEAD
-void Ghost::ghostMove(std::pair<int, int> pair) {
-    
-    Ghost::Direction facing = getDirection(curGhostLocation, pair);
-    if (facing == Ghost::Direction::up) {
-        direction_facing = Ghost::Direction::up;
-    } else if (facing == Ghost::Direction::left) {
-        direction_facing = Ghost::Direction::left;
-    } else if (facing == Ghost::Direction::right) {
-        direction_facing = Ghost::Direction::right;
-    } else if (facing == Ghost::Direction::down) {
-        direction_facing = Ghost::Direction::down;
-    }
-    curGhostLocation = pair;
-=======
 void Ghost::ghostMove(std::pair<int, int> move) {
     Direction facing = getDirection(curGhostLocation, move);
     if (facing == Direction::UP) {
@@ -117,26 +87,11 @@ void Ghost::ghostMove(std::pair<int, int> move) {
         direction_facing = Direction::DOWN;
     }
     curGhostLocation = move;
->>>>>>> 88a3e983d18987aea3b53d7bfd582dec4c46366d
 }
 
 // we will move this to the state space search since this depends on the pacbot direction
 // im starting to think all of harvards code is kinda janky for ghost cuz 
 // this is probs not correct
-<<<<<<< HEAD
-std::pair<std::pair<int, int>, Ghost::Direction> Ghost::_get_next_pink_chase_move(std::pair<int, int> pacbotPos, PacmanState::Direction pacbotDirection) {
-    std::pair<int, int> pinkMove;
-    if (pacbotDirection == PacmanState::Direction::up) {
-        pinkMove.first = pacbotPos.first - 4;
-        pinkMove.second = pacbotPos.second + 4;
-    } else if (pacbotDirection == PacmanState::Direction::down) {
-        pinkMove.first = pacbotPos.first;
-        pinkMove.second = pacbotPos.second - 4;
-    } else if (pacbotDirection == PacmanState::Direction::left) {
-        pinkMove.first = pacbotPos.first - 4;
-        pinkMove.second = pacbotPos.second;
-    } else if (pacbotDirection == PacmanState::Direction::right) {
-=======
 std::pair<std::pair<int, int>, Direction> Ghost::_get_next_pink_chase_move(std::pair<int, int> pacbotPos, Direction pacbotDirection) {
     std::pair<int, int> pinkMove;
     if (pacbotDirection == Direction::UP) {
@@ -149,7 +104,6 @@ std::pair<std::pair<int, int>, Direction> Ghost::_get_next_pink_chase_move(std::
         pinkMove.first = pacbotPos.first - 4;
         pinkMove.second = pacbotPos.second;
     } else if (pacbotDirection == Direction::RIGHT) {
->>>>>>> 88a3e983d18987aea3b53d7bfd582dec4c46366d
         pinkMove.first = pacbotPos.first + 4;
         pinkMove.second = pacbotPos.second;
     }
@@ -158,7 +112,6 @@ std::pair<std::pair<int, int>, Direction> Ghost::_get_next_pink_chase_move(std::
 }
 //potential parameter
 // std::vector<std::vector<int>> grid, 
-<<<<<<< HEAD
 std::pair<std::pair<int, int> , Ghost::Direction > Ghost::_get_next_state_move(std::pair<int, int> pacbotPos, PacmanState::Direction pacbotDirection, Ghost red_ghost) {
     // std::cout << "entered get next state move" << std::endl;
     if (current_ghost_state == frightened) {
@@ -181,29 +134,12 @@ std::pair<std::pair<int, int> , Ghost::Direction > Ghost::_get_next_state_move(s
         }
     } else {
         // std::cout << "why are you here" << endl;
-=======
-std::pair<std::pair<int, int> , Direction > Ghost::_get_next_state_move(std::pair<int, int> pacbotPos, Direction pacbotDirection, Ghost red_ghost) {
-    if (current_ghost_state == frightened) {
-        return _get_next_frightened_move();
-    } else if (current_ghost_state == chase) {
-        if (getGhostColor() == Ghost::Color::orange) {
-            return _get_next_orange_chase_move(pacbotPos);
-        } else if (getGhostColor() == Ghost::Color::blue) {
-            return _get_next_blue_chase_move(pacbotPos, pacbotDirection, red_ghost);
-        } else if (getGhostColor() == Ghost::Color::red) {
-            return _get_next_red_chase_move(pacbotPos);
-        } else if (getGhostColor() == Ghost::Color::pink) {
-            return _get_next_pink_chase_move(pacbotPos, pacbotDirection);
-        }
-    } else {
->>>>>>> 88a3e983d18987aea3b53d7bfd582dec4c46366d
         return _get_next_scatter_move();
     }
     return {};
 }
 
 
-<<<<<<< HEAD
 std::pair<std::pair<int, int>, Ghost::Direction> Ghost::_get_next_blue_chase_move(std::pair<int, int> pacbotPos, PacmanState::Direction pacbotDirection, Ghost red){
 
     std::pair<int, int> bluezooms;
@@ -220,24 +156,6 @@ std::pair<std::pair<int, int>, Ghost::Direction> Ghost::_get_next_blue_chase_mov
     bluezooms.second = pacbotPos.second;
     }
     else if(pacbotDirection == PacmanState::right){
-=======
-std::pair<std::pair<int, int>, Direction> Ghost::_get_next_blue_chase_move(std::pair<int, int> pacbotPos, Direction pacbotDirection, Ghost red){
-
-    std::pair<int, int> bluezooms;
-    if(pacbotDirection == Direction::UP){
-    bluezooms.first = pacbotPos.first - 2;
-    bluezooms.second = pacbotPos.second + 2;
-    }
-    else if(pacbotDirection == Direction::DOWN){
-    bluezooms.first = pacbotPos.first;
-    bluezooms.second = pacbotPos.second - 2;
-    }
-    else if(pacbotDirection == Direction::LEFT){
-    bluezooms.first = pacbotPos.first - 2;
-    bluezooms.second = pacbotPos.second;
-    }
-    else if(pacbotDirection == Direction::RIGHT){
->>>>>>> 88a3e983d18987aea3b53d7bfd582dec4c46366d
     bluezooms.first = pacbotPos.first + 2;
     bluezooms.second = pacbotPos.second;
     }
@@ -248,26 +166,17 @@ std::pair<std::pair<int, int>, Direction> Ghost::_get_next_blue_chase_move(std::
 }
 
 // we will put this into the state class to have access to the pacbot location
-<<<<<<< HEAD
 std::pair<std::pair<int, int>, Ghost::Direction> Ghost::_get_next_red_chase_move(std::pair<int, int> pacbotPos) {
     return get_move_based_on_target(pacbotPos);
 }
 
 std::pair<std::pair<int, int>, Ghost::Direction> Ghost::_get_next_orange_chase_move(std::pair<int, int> pacbotPos) {
-=======
-std::pair<std::pair<int, int>, Direction> Ghost::_get_next_red_chase_move(std::pair<int, int> pacbotPos) {
-    return get_move_based_on_target(pacbotPos);
-}
-
-std::pair<std::pair<int, int>, Direction> Ghost::_get_next_orange_chase_move(std::pair<int, int> pacbotPos) {
->>>>>>> 88a3e983d18987aea3b53d7bfd582dec4c46366d
     if (get_euclidian_distance(pacbotPos, curGhostLocation) < 8) {
         return _get_next_scatter_move();
     }
     return get_move_based_on_target(pacbotPos);
 }
 
-<<<<<<< HEAD
 std::pair<std::pair<int, int>, Ghost::Direction> Ghost::_get_next_scatter_move() {
     return get_move_based_on_target(scatterLocation);
 }
@@ -288,26 +197,10 @@ std::pair<std::pair<int, int>, Ghost::Direction> Ghost::get_move_based_on_target
     // first i need to ensure that the ghosts can never reverse during chase
     // also that they go in the right ordering
 
-=======
-std::pair<std::pair<int, int>, Direction> Ghost::_get_next_scatter_move() {
-    return get_move_based_on_target(scatterLocation);
-}
-
-std::pair<std::pair<int, int>, Direction> Ghost::_get_next_frightened_move() {
-    std::vector<std::pair<int, int>> possible = find_possible_moves();
-    std::pair<int, int> rand_move = possible[rand() % possible.size()];
-    Direction direction = getDirection(curGhostLocation, rand_move);
-    std::pair<std::pair<int, int> , Direction> finalMove = {rand_move, direction};
-    return finalMove;
-}
-
-std::pair<std::pair<int, int>, Direction> Ghost::get_move_based_on_target(std::pair<int, int> target) {
->>>>>>> 88a3e983d18987aea3b53d7bfd582dec4c46366d
     std::vector<std::pair<int, int>> possibleMoves = find_possible_moves();
     // check if any of the possible moves make the ghost reverse
     // if so, then delete
     std::pair<int, int> reversed;
-<<<<<<< HEAD
     if (direction_facing == up) {
         reversed = std::pair<int, int>(curGhostLocation.first, curGhostLocation.second - 1);
     } else if (direction_facing == down) {
@@ -315,15 +208,6 @@ std::pair<std::pair<int, int>, Direction> Ghost::get_move_based_on_target(std::p
     } else if (direction_facing == left) {
         reversed = std::pair<int, int>(curGhostLocation.first + 1, curGhostLocation.second);
     } else if (direction_facing == right) {
-=======
-    if (direction_facing == UP) {
-        reversed = std::pair<int, int>(curGhostLocation.first, curGhostLocation.second - 1);
-    } else if (direction_facing == DOWN) {
-        reversed = std::pair<int, int>(curGhostLocation.first, curGhostLocation.second + 1);
-    } else if (direction_facing == LEFT) {
-        reversed = std::pair<int, int>(curGhostLocation.first + 1, curGhostLocation.second);
-    } else if (direction_facing == RIGHT) {
->>>>>>> 88a3e983d18987aea3b53d7bfd582dec4c46366d
         reversed = std::pair<int, int>(curGhostLocation.first - 1, curGhostLocation.second);
     }
     for (int i = 0; i < possibleMoves.size(); ++i) {
@@ -350,17 +234,10 @@ std::pair<std::pair<int, int>, Direction> Ghost::get_move_based_on_target(std::p
             minDistance = distances[i];
         }
     }
-<<<<<<< HEAD
     Ghost::Direction facing = getDirection(curGhostLocation, possibleMoves[index]);
     
 
     std::pair<std::pair<int, int> , Ghost::Direction> finalMove = {possibleMoves[index], facing};
-=======
-    Direction facing = getDirection(curGhostLocation, possibleMoves[index]);
-    
-
-    std::pair<std::pair<int, int> , Direction> finalMove = {possibleMoves[index], facing};
->>>>>>> 88a3e983d18987aea3b53d7bfd582dec4c46366d
     return finalMove;
 
     // std::vector<std::pair<int, int>> vect_ = bfsPathSingle(getGhostLocation(), target, grid);
@@ -408,11 +285,7 @@ vector<pair<int, int>> Ghost::bfsPathSingle(pair<int, int> start, pair<int, int>
 
         }
 
-<<<<<<< HEAD
-        vector<pair<int, int>> neighbors = getNeighborsGhost(current, grid);
-=======
         vector<pair<int, int>> neighbors = getNeighborsGhost(current);
->>>>>>> 88a3e983d18987aea3b53d7bfd582dec4c46366d
 
         for (pair<int, int> neighbor : neighbors) {
             if (visited_nodes_to_parents.find(neighbor) == visited_nodes_to_parents.end()) {
@@ -425,11 +298,7 @@ vector<pair<int, int>> Ghost::bfsPathSingle(pair<int, int> start, pair<int, int>
     return {};
 }
 
-<<<<<<< HEAD
-vector<pair<int, int>> Ghost::getNeighborsGhost(pair<int, int> node, vector<vector<int>> grid) {
-=======
 vector<pair<int, int>> Ghost::getNeighborsGhost(pair<int, int> node) {
->>>>>>> 88a3e983d18987aea3b53d7bfd582dec4c46366d
     // grid range:
     // x : [0, 27]
     // y :[0, 30]
@@ -446,36 +315,13 @@ vector<pair<int, int>> Ghost::getNeighborsGhost(pair<int, int> node) {
         pair<int, int> neighbor = neighbors[i];
         int x = neighbor.first;
         int y = neighbor.second;
-<<<<<<< HEAD
-        if (x < 0 || x > 27 || y > 30 || y < 0 || grid[x][y] == I || grid[x][y] == e || grid[x][y] == n) {
-=======
         if (x < 0 || x > 27 || y > 30 || y < 0 || GRID[x][y] == I || GRID[x][y] == e || GRID[x][y] == n) {
->>>>>>> 88a3e983d18987aea3b53d7bfd582dec4c46366d
             neighbors.erase(neighbors.begin() + i);
         } 
         else {
             i++;
         }
     }
-<<<<<<< HEAD
-
-    return neighbors;
-}
-
-Ghost::Direction Ghost::getterDirection() {
-    return direction_facing;
-}
-
-Ghost::Direction Ghost::getDirection(std::pair<int, int> prevPos, std::pair<int, int> newPos) {
-        if (newPos.first > prevPos.first) {
-            return Ghost::Direction::right;
-        } else if (newPos.first < prevPos.first) {
-            return Ghost::Direction::left;
-        } else if (newPos.second > prevPos.second) {
-            return Ghost::Direction::up;
-        } else if (newPos.second < prevPos.second) {
-            return Ghost::Direction::down;
-=======
     return neighbors;
 }
 
@@ -492,7 +338,6 @@ Direction Ghost::getDirection(std::pair<int, int> prevPos, std::pair<int, int> n
             return Direction::UP;
         } else if (newPos.second < prevPos.second) {
             return Direction::DOWN;
->>>>>>> 88a3e983d18987aea3b53d7bfd582dec4c46366d
         }
         else {
             return direction_facing;
@@ -506,15 +351,9 @@ double Ghost::get_euclidian_distance(std::pair<int, int> pos_a, std::pair<int, i
 }
 
 bool Ghost::is_move_legal(std::pair<int, int> move) {
-<<<<<<< HEAD
-    return (move != curGhostLocation && grid[move.first][move.second] != I && 
-    grid[move.first][move.second] != n && 
-    grid[move.first][move.second]  != e);
-=======
     return (move != curGhostLocation && GRID[move.first][move.second] != I && 
     GRID[move.first][move.second] != n && 
     GRID[move.first][move.second]  != e);
->>>>>>> 88a3e983d18987aea3b53d7bfd582dec4c46366d
 } 
         
 std::vector<std::pair<int, int>> Ghost::find_possible_moves() {

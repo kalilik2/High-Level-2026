@@ -68,30 +68,23 @@ public:
 
     GameState getGameState();
 
-<<<<<<< HEAD
-    vector<pair<int, int>> getNeighbors();
-=======
     vector<PacmanState*> getNeighbors();
->>>>>>> 88a3e983d18987aea3b53d7bfd582dec4c46366d
 
     float calculateScore();
 
     void setDepth(int d);
 
     int getDepth();
-<<<<<<< HEAD
 
     // PacmanState* (parent_);
 
     void operator=(const PacmanState& rhs) const;
-=======
 
     void setPosition(pair<int, int> pos);
 
     pair<int, int> getPosition();
 
     PacmanState* getParent();
->>>>>>> 88a3e983d18987aea3b53d7bfd582dec4c46366d
 
     void operator=(const PacmanState& rhs);
 };
