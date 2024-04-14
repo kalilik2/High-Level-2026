@@ -114,10 +114,6 @@ int PacmanState::getDepth() { return depth_; }
 
 GameState PacmanState::getGameState() { return game_state_; }
 
-<<<<<<< HEAD
-vector<pair<int, int>> PacmanState::getNeighbors() {
- // TO DO
-=======
 vector<PacmanState*> PacmanState::getNeighbors() {
     vector<pair<int, int>> four_neighbors = { {position_.first + 1, position_.second}, {position_.first - 1, position_.second}, 
         {position_.first, position_.second + 1}, {position_.first, position_.second - 1}  };
@@ -131,7 +127,6 @@ vector<PacmanState*> PacmanState::getNeighbors() {
         }
         // if valid, create a new PacmanState and push it to the vector
     }
->>>>>>> 88a3e983d18987aea3b53d7bfd582dec4c46366d
 }
 
 float PacmanState::calculateScore() {
@@ -143,10 +138,8 @@ float PacmanState::calculateScore() {
 
 // }
 
-<<<<<<< HEAD
 void PacmanState::operator=(const PacmanState& rhs) const {
 
-=======
 void PacmanState::setPosition(pair<int, int> pos) {
     position_ = pos;
 }
@@ -194,5 +187,4 @@ void PacmanState::operator=(const PacmanState& rhs) {
     this->status_ = rhs.status_;
 
     this->parent_ = rhs.parent_;
->>>>>>> 88a3e983d18987aea3b53d7bfd582dec4c46366d
 }

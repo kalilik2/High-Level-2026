@@ -15,12 +15,7 @@ using namespace std;
 
 class PacmanState {
 
-<<<<<<< HEAD
-    private:
-    
-=======
 private:
->>>>>>> 88a3e983d18987aea3b53d7bfd582dec4c46366d
     Direction direction_;
 
     GameState game_state_;
