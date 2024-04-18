@@ -6,7 +6,7 @@ import socket
 # Game state
 from gameState import *
 
-from ..oldHeuristicsPort.variables import *
+from variables import *
 
 from operator import itemgetter
 
@@ -22,20 +22,66 @@ PACBOT_PORT = 1234
 ALGO_IP = "127.0.0.1"
 ALGO_PORT = 3000
 
-class OldDecisionModule:
+class AlgoDecisionModule:
     def __init__(self, state: GameState) -> None:
         # Game state object to store the game information
         self.state = state
         self.previous_loc = None
         self.direction = Directions.RIGHT
         self.pacbot_sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        self.pacbot_sock.connect((PACBOT_IP,PACBOT_PORT))
+        #self.pacbot_sock.connect((PACBOT_IP,PACBOT_PORT))
         self.algo_sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         self.algo_sock.connect((ALGO_IP,ALGO_PORT))
 
     def set_connection(self, connection: ClientConnection):
         self.connection = connection
         self._update_game_state()
+
+    def _direction_to_str(self,dir:Directions):
+        result=""
+        match dir:
+            case Directions.UP:
+                result+="u"
+            case Directions.RIGHT:
+                result+="r"
+            case Directions.LEFT:
+                result+="l"
+            case Directions.DOWN:
+                result+="d"
+            case Directions.NONE:
+                result+="n"
+        return result
+
+    def _serialize_state(self):
+        result = ""
+        result+= self._direction_to_str(self.direction)
+        match self.state.gameMode:
+            case GameModes.PAUSED:
+                result+="p"
+            case GameModes.SCATTER:
+                result+="s"
+            case GameModes.CHASE:
+                result+="c"
+        result+=f"{self.state.pacmanLoc.col},{self.state.pacmanLoc.row},"
+        result+=f"{self.state.fruitLoc.col},{self.state.fruitLoc.row}"
+        for ghost in self.state.ghosts:
+            match ghost.color:
+                case GhostColors.RED:
+                    result+="r"
+                case GhostColors.PINK:
+                    result+="p"
+                case GhostColors.CYAN:
+                    result+="c"
+                case GhostColors.ORANGE:
+                    result+="o"
+            result+=f"{ghost.location.col},{ghost.location.row},"
+            result+=f"{ghost.frightSteps}"
+            result+=self._direction_to_str(ghost.plannedDirection)
+        result+=":"
+        pelletGrid = "".join(str(x) for x in self.state.pelletArr)
+        result+=pelletGrid
+            
+        return result
 
     def _get_direction(self, p_loc, next_loc):
         if p_loc[0] == next_loc[0]:
@@ -51,10 +97,7 @@ class OldDecisionModule:
 
     def _update_game_state(self):
         p_loc = (self.state.pacmanLoc.col, 30-self.state.pacmanLoc.row)
-        if p_loc[0] < 0 or p_loc[1] < 0 or p_loc[0] >= len(self.grid) or p_loc[1] >= len(self.grid[0]):
-            return
-        if self.grid[p_loc[0]][p_loc[1]] in [o, O]:
-            self.grid[p_loc[0]][p_loc[1]] = e
+        pass
 
     def _send_command_message_to_target(self, p_loc, target):
         direction = self._get_direction(p_loc, target)
@@ -81,11 +124,10 @@ class OldDecisionModule:
     def _send_socket_stop_command(self):
         self.pacbot_sock.send(b'x')
 
-    def _listen_for_algo_command(self,p_loc, server_mode = False):
-        msg = self.algo_sock.recv(1)
-        if (not msg in D_MESSAGES):
-            raise ValueError("Invalid command")
-        self.pacbot_sock.send(msg)
+    def _listen_for_algo_command(self):
+        self.algo_sock.send(self._serialize_state().encode())
+        msg = self.algo_sock.recv(512)
+        print(msg)
 
     def update_state(self):
         #TODO check if prev_loc has correct x and y order and whether y value need to be re calculated
@@ -96,17 +138,16 @@ class OldDecisionModule:
 
     def tick(self):
         if self.state.gameMode == GameModes.PAUSED:
-            self.pacbot_sock.send(b'p')
+            #self._send_socket_stop_command()
+            self._send_stop_command()
             return
         if self.state:
             self._update_game_state()
             p_loc = (self.state.pacmanLoc.col, 30-self.state.pacmanLoc.row)
-            next_loc = self._find_best_target(p_loc)
-            if next_loc != p_loc:
-                #self._send_command_message_to_target(p_loc, next_loc)
-                #self._send_socket_command_to_target(p_loc, next_loc)
-                self._listen_for_algo_command()
-                return
+            #self._send_command_message_to_target(p_loc, next_loc)
+            #self._send_socket_command_to_target(p_loc, next_loc)
+            self._listen_for_algo_command()
+            return
         self._send_socket_stop_command()
         #self._send_stop_command()
 
