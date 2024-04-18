@@ -83,6 +83,7 @@ private:
     Ghost::Color ghost_color;
     Ghost::GhostState current_ghost_state; //tells us what mode the ghosts are in (frightened, chase, scatter)        
     std::pair<int, int> scatterLocation;
+    int freightened_tick = 0;
 };
     
 

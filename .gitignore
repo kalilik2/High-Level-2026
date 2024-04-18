@@ -1,6 +1,6 @@
 
 RL/__pycache__/customPacMan.cpython-310.pyc
 *.pyc
-.vscode/launch.json
+.vscode/*
 *.exe
 *.o

@@ -1,6 +1,7 @@
 #include "DecisionSocket.h"
 
 #include <iostream>
+#include <string>
 
 using namespace std;
 
@@ -82,6 +83,32 @@ void DecisionSocket::SendAction(int action) const {
     iResult = recv(ClientSocket_, recvbuf, recvbuflen, 0);
     if (iResult > 0) {
       printf("Bytes received: %d\n", iResult);
+      
+
+      State currState;
+      currState.pacmanDir = recvbuf[0];
+      currState.gameState = recvbuf[1];
+      int read_idx = 2;
+      std::string read_str;
+      std::vector<int> input_nums;
+      while(recvbuf[read_idx] != 'r') {
+        if (recvbuf[read_idx] == ',') {
+          std::cout<<read_str<<std::endl;
+          input_nums.push_back(stoi(read_str));
+          read_str="";
+        } else {
+          read_str+=recvbuf[read_idx];
+        }
+        read_idx++;
+      }
+      input_nums.push_back(stoi(read_str));
+      if (input_nums.size()!=4) {
+        throw std::runtime_error("invalid state info");
+      }
+      currState.pacbotPos = {input_nums[0],input_nums[1]};
+      currState.cherryPos = {input_nums[2],input_nums[3]};
+
+      std::cout<<"Data recv:" << currState << std::endl;
 
       // Echo the buffer back to the sender
       iSendResult = send(ClientSocket_, recvbuf, iResult, 0);
