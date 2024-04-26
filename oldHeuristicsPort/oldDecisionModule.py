@@ -24,7 +24,7 @@ FRIGHTENED_GHOST_WEIGHT = 2 * GHOST_WEIGHT
 GHOST_CUTOFF = 10
 GHOST_FRIGHTENED_CUTOFF = 13
 
-SURROUND_RADIUS = 7
+SURROUND_RADIUS = 10
 SURROUND_DIFF = 3
 
 D_MESSAGES: list[bytes] = [b'w', b'a', b's', b'd', b'.']
@@ -54,9 +54,14 @@ class OldDecisionModule:
             else:
                 return Directions.LEFT
 
-    def _find_paths_to_closest_ghosts(self, pac_loc):
+    def  _find_paths_to_closest_ghosts(self, pac_loc:tuple[int,int]):
         ghosts = self.state.ghosts
         state_paths = [(ghost.isFrightened(), bfs(self.grid, pac_loc, (ghost.location.col, 30 - ghost.location.row), GHOST_CUTOFF)) for ghost in ghosts]
+        return [sp for sp in state_paths if sp[1] is not None]
+
+    def  _find_paths_to_closest_ghosts(self, state:GameState):
+        ghosts = state.ghosts
+        state_paths = [(ghost.isFrightened(), bfs(self.grid, (state.pacmanLoc.col,30-state.pacmanLoc.row), (ghost.location.col, 30 - ghost.location.row), GHOST_CUTOFF)) for ghost in ghosts]
         return [sp for sp in state_paths if sp[1] is not None]
 
     def _find_distance_of_closest_pellet(self, target_loc):
@@ -91,7 +96,26 @@ class OldDecisionModule:
                 if dists_to_ghosts[i] < SURROUND_RADIUS and dists_to_ghosts[j] < SURROUND_RADIUS and abs(dists_to_ghosts[i] - dists_to_ghosts[j]) < SURROUND_DIFF:
                     return True
         return False
+    
+    def _is_surrounded(self,state:GameState):
+        paths_to_ghosts = self._find_paths_to_closest_ghosts(state)
+        dists_to_ghosts = [len(x[1]) for x in paths_to_ghosts]
+        for i in range(len(dists_to_ghosts)):
+            for j in range(i + 1,len(dists_to_ghosts)):
+                if dists_to_ghosts[i] < SURROUND_RADIUS and dists_to_ghosts[j] < SURROUND_RADIUS and abs(dists_to_ghosts[i] - dists_to_ghosts[j]) < SURROUND_DIFF:
+                    return True
+        return False
 
+    def _simulate_surrounded_action(self,state:GameState,pacmanDir:Directions) -> tuple[GameState,bool,bool]:
+        '''takes in the planned direction of the pacbot and the current state. Simulates the action and returns a tuple containing three results:The updated simulated state, first boolean is whether the action is valid (is the pacbot alive). Second boolean is whether the action brings pacbot out of surrounded state'''
+        simulated_state = copy.deepcopy(state)
+        alive = simulated_state.simulateAction(simulated_state.updatePeriod,pacmanDir)
+        surrounded = self._is_surrounded(simulated_state)
+
+        return (simulated_state,alive,surrounded)
+    
+    def _find_escape_route(self) -> list[tuple[int,int]]:
+        pass
 
     def _find_best_target(self, p_loc):
         targets = [p_loc, (p_loc[0] - 1, p_loc[1]), (p_loc[0] + 1, p_loc[1]), (p_loc[0], p_loc[1] - 1), (p_loc[0], p_loc[1] + 1)]
