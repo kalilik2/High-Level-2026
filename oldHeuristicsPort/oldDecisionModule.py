@@ -24,6 +24,9 @@ FRIGHTENED_GHOST_WEIGHT = 2 * GHOST_WEIGHT
 GHOST_CUTOFF = 10
 GHOST_FRIGHTENED_CUTOFF = 13
 
+SURROUND_RADIUS = 7
+SURROUND_DIFF = 3
+
 D_MESSAGES: list[bytes] = [b'w', b'a', b's', b'd', b'.']
 
 class OldDecisionModule:
@@ -80,6 +83,16 @@ class OldDecisionModule:
         turns = [(self._get_num_turns(self.direction, direct), targ) for direct, targ in mins]
         return min(turns, key=itemgetter(0))[1]
 
+    def _is_surrounded(self,p_loc):
+        paths_to_ghosts = self._find_paths_to_closest_ghosts(p_loc)
+        dists_to_ghosts = [len(x[1]) for x in paths_to_ghosts]
+        for i in range(len(dists_to_ghosts)):
+            for j in range(i + 1,len(dists_to_ghosts)):
+                if dists_to_ghosts[i] < SURROUND_RADIUS and dists_to_ghosts[j] < SURROUND_RADIUS and abs(dists_to_ghosts[i] - dists_to_ghosts[j]) < SURROUND_DIFF:
+                    return True
+        return False
+
+
     def _find_best_target(self, p_loc):
         targets = [p_loc, (p_loc[0] - 1, p_loc[1]), (p_loc[0] + 1, p_loc[1]), (p_loc[0], p_loc[1] - 1), (p_loc[0], p_loc[1] + 1)]
         directions =  [Directions.NONE, Directions.LEFT, Directions.RIGHT, Directions.DOWN, Directions.UP]
@@ -90,7 +103,6 @@ class OldDecisionModule:
                 continue
             dist_to_pellet = self._find_distance_of_closest_pellet(target_loc)
             paths_to_ghosts = self._find_paths_to_closest_ghosts(target_loc)
-
 
             closest_ghost = (None, float('inf'))
             ghosts = []
@@ -182,6 +194,7 @@ class OldDecisionModule:
                 return
             self._update_game_state()
             p_loc = (self.state.pacmanLoc.col, 30-self.state.pacmanLoc.row)
+            print(self._is_surrounded(p_loc))
             next_loc = self._find_best_target(p_loc)
             if next_loc != p_loc:
                 self._send_command_message_to_target(p_loc, next_loc)
