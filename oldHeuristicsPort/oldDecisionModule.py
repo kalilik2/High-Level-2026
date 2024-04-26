@@ -25,7 +25,7 @@ GHOST_CUTOFF = 10
 GHOST_FRIGHTENED_CUTOFF = 13
 
 SURROUND_RADIUS = 10
-SURROUND_DIFF = 3
+SURROUND_DIFF = 4
 
 D_MESSAGES: list[bytes] = [b'w', b'a', b's', b'd', b'.']
 
@@ -36,6 +36,7 @@ class OldDecisionModule:
         self.previous_loc = None
         self.direction = Directions.RIGHT
         self.grid = copy.deepcopy(grid)
+        self.escape_queue = []
         #self.sock = socket.socket()
         #self.sock.connect(("192.168.0.100",1234))
 
@@ -59,7 +60,7 @@ class OldDecisionModule:
         state_paths = [(ghost.isFrightened(), bfs(self.grid, pac_loc, (ghost.location.col, 30 - ghost.location.row), GHOST_CUTOFF)) for ghost in ghosts]
         return [sp for sp in state_paths if sp[1] is not None]
 
-    def  _find_paths_to_closest_ghosts(self, state:GameState):
+    def  _find_paths_to_closest_ghosts_state(self, state:GameState):
         ghosts = state.ghosts
         state_paths = [(ghost.isFrightened(), bfs(self.grid, (state.pacmanLoc.col,30-state.pacmanLoc.row), (ghost.location.col, 30 - ghost.location.row), GHOST_CUTOFF)) for ghost in ghosts]
         return [sp for sp in state_paths if sp[1] is not None]
@@ -88,18 +89,18 @@ class OldDecisionModule:
         turns = [(self._get_num_turns(self.direction, direct), targ) for direct, targ in mins]
         return min(turns, key=itemgetter(0))[1]
 
-    def _is_surrounded(self,p_loc):
+    def _is_surrounded(self,p_loc:tuple[int,int]):
         paths_to_ghosts = self._find_paths_to_closest_ghosts(p_loc)
-        dists_to_ghosts = [len(x[1]) for x in paths_to_ghosts]
+        dists_to_ghosts = [len(x[1]) for x in paths_to_ghosts if not x[0]]
         for i in range(len(dists_to_ghosts)):
             for j in range(i + 1,len(dists_to_ghosts)):
                 if dists_to_ghosts[i] < SURROUND_RADIUS and dists_to_ghosts[j] < SURROUND_RADIUS and abs(dists_to_ghosts[i] - dists_to_ghosts[j]) < SURROUND_DIFF:
                     return True
         return False
     
-    def _is_surrounded(self,state:GameState):
-        paths_to_ghosts = self._find_paths_to_closest_ghosts(state)
-        dists_to_ghosts = [len(x[1]) for x in paths_to_ghosts]
+    def _is_surrounded_state(self,state:GameState):
+        paths_to_ghosts = self._find_paths_to_closest_ghosts_state(state)
+        dists_to_ghosts = [len(x[1]) for x in paths_to_ghosts if not x[0]]
         for i in range(len(dists_to_ghosts)):
             for j in range(i + 1,len(dists_to_ghosts)):
                 if dists_to_ghosts[i] < SURROUND_RADIUS and dists_to_ghosts[j] < SURROUND_RADIUS and abs(dists_to_ghosts[i] - dists_to_ghosts[j]) < SURROUND_DIFF:
@@ -110,12 +111,30 @@ class OldDecisionModule:
         '''takes in the planned direction of the pacbot and the current state. Simulates the action and returns a tuple containing three results:The updated simulated state, first boolean is whether the action is valid (is the pacbot alive). Second boolean is whether the action brings pacbot out of surrounded state'''
         simulated_state = copy.deepcopy(state)
         alive = simulated_state.simulateAction(simulated_state.updatePeriod,pacmanDir)
-        surrounded = self._is_surrounded(simulated_state)
+        surrounded = self._is_surrounded_state(simulated_state)
 
         return (simulated_state,alive,surrounded)
+
+    def _state_to_loc(self,state:GameState) -> tuple[int,int]:
+        return (state.pacmanLoc.col,30-state.pacmanLoc.row)
     
-    def _find_escape_route(self) -> list[tuple[int,int]]:
-        pass
+    def _find_escape_route(self,max_dist=SURROUND_RADIUS*2) -> list[tuple[int,int]]:
+        visited = []
+        queue = [(self.state, [])]
+
+        while len(queue) > 0:
+            nxt = queue.pop(0)
+            curr_state = nxt[0]
+            visited.append(self._state_to_loc(curr_state))
+            new_path = copy.deepcopy(nxt[1])
+            new_path.append(self._state_to_loc(curr_state))
+            
+            for dir in Directions:
+                new_state_result = self._simulate_surrounded_action(curr_state,dir)
+                if (new_state_result[1] and new_state_result[2]):
+                    return new_path
+                elif new_state_result[1] and self._state_to_loc(new_state_result[0]) not in visited and len(new_path) <= max_dist:
+                    queue.append((new_state_result[0],new_path))
 
     def _find_best_target(self, p_loc):
         targets = [p_loc, (p_loc[0] - 1, p_loc[1]), (p_loc[0] + 1, p_loc[1]), (p_loc[0], p_loc[1] - 1), (p_loc[0], p_loc[1] + 1)]
@@ -218,7 +237,12 @@ class OldDecisionModule:
                 return
             self._update_game_state()
             p_loc = (self.state.pacmanLoc.col, 30-self.state.pacmanLoc.row)
-            print(self._is_surrounded(p_loc))
+            if len(self.escape_queue) == 0 and self._is_surrounded(p_loc):
+                route = self._find_escape_route() 
+                self.escape_queue = route if route is not None else []
+            if len(self.escape_queue) != 0:
+                self._send_command_message_to_target(p_loc,self.escape_queue.pop(0))
+                print("escaping",self.escape_queue)
             next_loc = self._find_best_target(p_loc)
             if next_loc != p_loc:
                 self._send_command_message_to_target(p_loc, next_loc)
@@ -248,4 +272,4 @@ class OldDecisionModule:
             print('decided')
 
 			# Free up the event loop
-            await asyncio.sleep(0.1)
+            await asyncio.sleep(0.08)
