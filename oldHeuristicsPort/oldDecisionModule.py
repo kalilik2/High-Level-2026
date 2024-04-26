@@ -20,8 +20,9 @@ from grid import grid
 
 PELLET_WEIGHT = 0.65
 GHOST_WEIGHT = 0.35
-FRIGHTENED_GHOST_WEIGHT = .3 * GHOST_WEIGHT
+FRIGHTENED_GHOST_WEIGHT = 2 * GHOST_WEIGHT
 GHOST_CUTOFF = 10
+GHOST_FRIGHTENED_CUTOFF = 13
 
 D_MESSAGES: list[bytes] = [b'w', b'a', b's', b'd', b'.']
 
@@ -32,8 +33,8 @@ class OldDecisionModule:
         self.previous_loc = None
         self.direction = Directions.RIGHT
         self.grid = copy.deepcopy(grid)
-        self.sock = socket.socket()
-        self.sock.connect(("192.168.0.100",1234))
+        #self.sock = socket.socket()
+        #self.sock.connect(("192.168.0.100",1234))
 
     def set_connection(self, connection: ClientConnection):
         self.connection = connection
@@ -105,11 +106,20 @@ class OldDecisionModule:
 
             ghost_heuristic = 0
             for state, dist in ghosts:
+                #'''
                 if dist < GHOST_CUTOFF:
                     if state == False:
                         ghost_heuristic += pow((GHOST_CUTOFF - closest_ghost[1]), 2) * GHOST_WEIGHT
                     else:
                         ghost_heuristic += pow((GHOST_CUTOFF - closest_ghost[1]), 2) * -1 * FRIGHTENED_GHOST_WEIGHT
+                #'''
+                '''
+                if state and dist < GHOST_FRIGHTENED_CUTOFF: 
+                    ghost_heuristic += pow((GHOST_CUTOFF - closest_ghost[1]), 2) * -1 * FRIGHTENED_GHOST_WEIGHT
+                elif not state and dist < GHOST_CUTOFF:
+                    ghost_heuristic += pow((GHOST_CUTOFF - closest_ghost[1]), 2) * GHOST_WEIGHT
+                '''
+
 
             pellet_heuristic = dist_to_pellet * PELLET_WEIGHT
             heuristics.append(ghost_heuristic + pellet_heuristic)
@@ -126,7 +136,6 @@ class OldDecisionModule:
 
     def _update_game_state(self):
         p_loc = (self.state.pacmanLoc.col, 30-self.state.pacmanLoc.row)
-        print(p_loc)
         if p_loc[0] < 0 or p_loc[1] < 0 or p_loc[0] >= len(self.grid) or p_loc[1] >= len(self.grid[0]):
             return
         if self.grid[p_loc[0]][p_loc[1]] in [o, O]:
@@ -166,18 +175,20 @@ class OldDecisionModule:
 
     def tick(self):
         if self.state.gameMode == GameModes.PAUSED:
-            self.sock.send(b'p')
+            #self.sock.send(b'p')
             return
         if self.state:
+            if self.state.pacmanLoc.row == 32 :
+                return
             self._update_game_state()
             p_loc = (self.state.pacmanLoc.col, 30-self.state.pacmanLoc.row)
             next_loc = self._find_best_target(p_loc)
             if next_loc != p_loc:
-                #self._send_command_message_to_target(p_loc, next_loc)
-                self._send_socket_command_to_target(p_loc, next_loc)
+                self._send_command_message_to_target(p_loc, next_loc)
+                #self._send_socket_command_to_target(p_loc, next_loc)
                 return
-        self._send_socket_stop_command()
-        #self._send_stop_command()
+        #self._send_socket_stop_command()
+        self._send_stop_command()
 
     async def decisionLoop(self) -> None:
 		# Receive values as long as we have access

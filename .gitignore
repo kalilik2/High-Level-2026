@@ -6,3 +6,4 @@ RL/__pycache__/customPacMan.cpython-310.pyc
 *.o
 Algo/cpp-algo/Makefile
 Algo/cpp-algo/MakefileWindows
+Algo/MakefileWindows
