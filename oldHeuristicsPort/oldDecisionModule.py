@@ -25,9 +25,12 @@ GHOST_WEIGHT = 0.35
 FRIGHTENED_GHOST_WEIGHT = .3 * GHOST_WEIGHT
 GHOST_CUTOFF = 10
 GHOST_FRIGHTENED_CUTOFF = 13
+CHERRY_WEIGHT = 2 * PELLET_WEIGHT
 
 SURROUND_RADIUS = 15
 SURROUND_DIFF = 5
+
+TICK_ESTIMATE_BY_LEVEL = [12,int(12*1.5),12*2,int(12*2.5),12*3]
 
 D_MESSAGES: list[bytes] = [b'w', b'a', b's', b'd', b'.']
 
@@ -59,12 +62,12 @@ class OldDecisionModule:
 
     def  _find_paths_to_closest_ghosts(self, pac_loc:tuple[int,int]):
         ghosts = self.state.ghosts
-        state_paths = [(ghost.isFrightened(), bfs(self.grid, pac_loc, (ghost.location.col, 30 - ghost.location.row), GHOST_CUTOFF)) for ghost in ghosts]
+        state_paths = [(ghost.frightSteps > 2, bfs(self.grid, pac_loc, (ghost.location.col, 30 - ghost.location.row), GHOST_CUTOFF)) for ghost in ghosts]
         return [sp for sp in state_paths if sp[1] is not None]
 
     def  _find_paths_to_closest_ghosts_state(self, state:GameState):
         ghosts = state.ghosts
-        state_paths = [(ghost.isFrightened(), bfs(self.grid, (state.pacmanLoc.col,30-state.pacmanLoc.row), (ghost.location.col, 30 - ghost.location.row), GHOST_CUTOFF)) for ghost in ghosts]
+        state_paths = [(ghost.frightSteps > 2, bfs(self.grid, (state.pacmanLoc.col,30-state.pacmanLoc.row), (ghost.location.col, 30 - ghost.location.row), GHOST_CUTOFF)) for ghost in ghosts]
         return [sp for sp in state_paths if sp[1] is not None]
 
     def _find_distance_of_closest_pellet(self, target_loc):
@@ -73,11 +76,17 @@ class OldDecisionModule:
     def _find_distance_of_closest_powerup(self, target_loc):
         return len(bfs(self.grid, target_loc, [O])) - 1
 
+    def _find_distance_to_cherry(self, target_loc):
+        return len(bfs(self.grid, target_loc, (self.state.fruitLoc.col, 30- self.state.fruitLoc.row))) - 1
+
     def _target_is_invalid(self, target_loc):
         return self.grid[target_loc[0]][target_loc[1]] in [I, n]
 
     def _is_power_pellet_closer(self, path):
-        return O in path
+        for coord in path:
+            if self.grid[coord[0]][coord[1]] == O:
+                return True
+        return False
 
     def _get_num_turns(self, p_dir, n_dir):
         lat = [Directions.LEFT, Directions.RIGHT]
@@ -119,7 +128,7 @@ class OldDecisionModule:
     def _simulate_surrounded_action(self,state:GameState,pacmanDir:Directions) -> tuple[GameState,bool,bool]:
         '''takes in the planned direction of the pacbot and the current state. Simulates the action and returns a tuple containing three results:The updated simulated state, first boolean is whether the action is valid (is the pacbot alive). Second boolean is whether the action brings pacbot out of surrounded state'''
         simulated_state = copy.deepcopy(state)
-        alive = simulated_state.simulateAction(simulated_state.updatePeriod,pacmanDir)
+        alive = simulated_state.simulateAction(TICK_ESTIMATE_BY_LEVEL[self.state.currLevel - 1],pacmanDir) #simulated_state.updatePeriod - simulated_state.currTicks%simulated_state.updatePeriod
         surrounded = self._is_surrounded_state(simulated_state, surround_radius=int(1.25*SURROUND_RADIUS))
 
         return (simulated_state,alive,surrounded)
@@ -140,13 +149,27 @@ class OldDecisionModule:
 
             long_path = ()
             max_ghost_dist = 0
+
+            p_loc = self._state_to_loc(curr_state)
+
+            targets = [p_loc, (p_loc[0] - 1, p_loc[1]), (p_loc[0] + 1, p_loc[1]), (p_loc[0], p_loc[1] - 1), (p_loc[0], p_loc[1] + 1)]
+            directions =  [Directions.NONE, Directions.LEFT, Directions.RIGHT, Directions.DOWN, Directions.UP]
+
+            valid_directions = []
+            for i in range(5):
+                if not self._target_is_invalid(targets[i]):
+                    valid_directions.append(directions[i])
             
-            for dir in Directions:
+            for dir in valid_directions:
                 new_state_result = self._simulate_surrounded_action(curr_state,dir) # simulated state, alive, surrounded
                 new_pos = self._state_to_loc(new_state_result[0])
                 if (self.grid[new_pos[0]][new_pos[1]] == 'O') and new_state_result[1]:
+                    new_path.append(self._state_to_loc(new_state_result[0]))
+                    print("Condition 1")
                     return new_path
                 if (new_state_result[1] and not new_state_result[2]):
+                    new_path.append(self._state_to_loc(new_state_result[0]))
+                    print("Condition 2")
                     return new_path
                 elif new_state_result[1] and self._state_to_loc(new_state_result[0]) not in visited and len(new_path) <= max_dist:
                     queue.append((new_state_result[0],new_path))
@@ -165,6 +188,7 @@ class OldDecisionModule:
 
                         long_path = new_path
 
+        print("Condition 3")
         return long_path
 
 
@@ -212,7 +236,10 @@ class OldDecisionModule:
 
 
             pellet_heuristic = dist_to_pellet * PELLET_WEIGHT
-            heuristics.append(ghost_heuristic + pellet_heuristic)
+            total_heuristic = pellet_heuristic + ghost_heuristic
+            if self.state.fruitLoc.col != 32:
+                total_heuristic += self._find_distance_to_cherry(target_loc) * CHERRY_WEIGHT
+            heuristics.append(total_heuristic)
         # print(heuristics)
         mins = []
         min_heur = float('inf')
@@ -265,7 +292,8 @@ class OldDecisionModule:
 
     def tick(self):
         if self.state.gameMode == GameModes.PAUSED:
-            #self.sock.send(b'p')\
+            #self.sock.send(b'p')
+            self.escape_queue = []
             if self.state.numPellets() == 244:
                 self.grid = copy.deepcopy(grid)
             return
