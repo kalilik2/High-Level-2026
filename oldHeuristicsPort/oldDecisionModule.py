@@ -101,10 +101,14 @@ class OldDecisionModule:
     def _is_surrounded_state(self,state:GameState):
         paths_to_ghosts = self._find_paths_to_closest_ghosts_state(state)
         dists_to_ghosts = [len(x[1]) for x in paths_to_ghosts if not x[0]]
+        count = 0
         for i in range(len(dists_to_ghosts)):
-            for j in range(i + 1,len(dists_to_ghosts)):
-                if dists_to_ghosts[i] < SURROUND_RADIUS and dists_to_ghosts[j] < SURROUND_RADIUS and abs(dists_to_ghosts[i] - dists_to_ghosts[j]) < SURROUND_DIFF:
-                    return True
+            if dists_to_ghosts[i] < SURROUND_RADIUS:
+                count += 1
+            # for j in range(i + 1,len(dists_to_ghosts)):
+            #     if dists_to_ghosts[i] < SURROUND_RADIUS and dists_to_ghosts[j] < SURROUND_RADIUS and abs(dists_to_ghosts[i] - dists_to_ghosts[j]) < SURROUND_DIFF:
+            #         return True
+        return count >= 2
         return False
 
     def _simulate_surrounded_action(self,state:GameState,pacmanDir:Directions) -> tuple[GameState,bool,bool]:
@@ -124,17 +128,17 @@ class OldDecisionModule:
 
         while len(queue) > 0:
             nxt = queue.pop(0)
-            curr_state = nxt[0]
+            curr_state = nxt[0] # self.state - all info
             visited.append(self._state_to_loc(curr_state))
             new_path = copy.deepcopy(nxt[1])
             new_path.append(self._state_to_loc(curr_state))
             
             for dir in Directions:
-                new_state_result = self._simulate_surrounded_action(curr_state,dir)
+                new_state_result = self._simulate_surrounded_action(curr_state,dir) # simulated state, alive, surrounded
                 new_pos = self._state_to_loc(new_state_result[0])
-                if (self.grid[new_pos[0]][new_pos[1]] == 'O'):
+                if (self.grid[new_pos[0]][new_pos[1]] == 'O') and new_state_result[1]:
                     return new_path
-                if (new_state_result[1] and new_state_result[2]):
+                if (new_state_result[1] and not new_state_result[2]):
                     return new_path
                 elif new_state_result[1] and self._state_to_loc(new_state_result[0]) not in visited and len(new_path) <= max_dist:
                     queue.append((new_state_result[0],new_path))
@@ -247,8 +251,8 @@ class OldDecisionModule:
             if len(self.escape_queue) == 0 and surrounded:
                 print("generating route")
                 route = self._find_escape_route()
-                # if route != None and len(route) > 0:
-                #     route.pop(0)
+                if route != None and len(route) > 0:
+                    route.pop(0)
                 self.escape_queue = route if route is not None else []
             if len(self.escape_queue) != 0:
                 print("escaping",p_loc,self.escape_queue)
