@@ -26,6 +26,8 @@ FRIGHTENED_GHOST_WEIGHT = .3 * GHOST_WEIGHT
 GHOST_CUTOFF = 10
 GHOST_FRIGHTENED_CUTOFF = 13
 CHERRY_WEIGHT = 2 * PELLET_WEIGHT
+REVERSE_WEIGHT = 15
+SURROUNDED_WEIGHT = 1.5
 
 SURROUND_RADIUS = 15
 SURROUND_DIFF = 5
@@ -42,8 +44,11 @@ class OldDecisionModule:
         self.direction = Directions.RIGHT
         self.grid = copy.deepcopy(grid)
         self.escape_queue = []
-        #self.sock = socket.socket()
-        #self.sock.connect(("192.168.0.100",1234))
+        self.sock = socket.socket()
+        self.sock.connect(("192.168.0.100",1337))
+        print("connected")
+        self.num_powerup = 4
+        self.last_life = 3
 
     def set_connection(self, connection: ClientConnection):
         self.connection = connection
@@ -196,14 +201,16 @@ class OldDecisionModule:
         targets = [p_loc, (p_loc[0] - 1, p_loc[1]), (p_loc[0] + 1, p_loc[1]), (p_loc[0], p_loc[1] - 1), (p_loc[0], p_loc[1] + 1)]
         directions =  [Directions.NONE, Directions.LEFT, Directions.RIGHT, Directions.DOWN, Directions.UP]
         heuristics = []
-        for target_loc in targets:
+        for i in range(len(targets)):
+            target_loc = targets[i]
             if self._target_is_invalid(target_loc):
                 heuristics.append(float('inf'))
                 continue
-            if self.state.numPellets != 0:
-                dist_to_pellet = self._find_distance_of_closest_pellet(target_loc)
-            else:
+            if self.state.numPellets() - self.num_powerup == 0:
                 dist_to_pellet = self._find_distance_of_closest_powerup(target_loc)
+            else:
+                dist_to_pellet = self._find_distance_of_closest_pellet(target_loc)
+            
             paths_to_ghosts = self._find_paths_to_closest_ghosts(target_loc)
 
             closest_ghost = (None, float('inf'))
@@ -223,9 +230,9 @@ class OldDecisionModule:
                 #'''
                 if dist < GHOST_CUTOFF:
                     if state == False:
-                        ghost_heuristic += pow((GHOST_CUTOFF - closest_ghost[1]), 2) * GHOST_WEIGHT
+                        ghost_heuristic += pow((GHOST_CUTOFF - dist), 2) * GHOST_WEIGHT
                     else:
-                        ghost_heuristic += pow((GHOST_CUTOFF - closest_ghost[1]), 2) * -1 * FRIGHTENED_GHOST_WEIGHT
+                        ghost_heuristic += pow((GHOST_CUTOFF - dist), 2) * -1 * FRIGHTENED_GHOST_WEIGHT
                 #'''
                 '''
                 if state and dist < GHOST_FRIGHTENED_CUTOFF: 
@@ -237,6 +244,7 @@ class OldDecisionModule:
 
             pellet_heuristic = dist_to_pellet * PELLET_WEIGHT
             total_heuristic = pellet_heuristic + ghost_heuristic
+ 
             if self.state.fruitLoc.col != 32:
                 total_heuristic += self._find_distance_to_cherry(target_loc) * CHERRY_WEIGHT
             heuristics.append(total_heuristic)
@@ -244,6 +252,15 @@ class OldDecisionModule:
         mins = []
         min_heur = float('inf')
         for i, heur in enumerate(heuristics):
+
+            if directions[i] == Directions.UP and self.state.pacmanLoc.getDirection() == Directions.DOWN:
+                heur += REVERSE_WEIGHT
+            elif directions[i] == Directions.DOWN and self.state.pacmanLoc.getDirection() == Directions.UP:
+                heur += REVERSE_WEIGHT
+            elif directions[i] == Directions.LEFT and self.state.pacmanLoc.getDirection() == Directions.RIGHT:
+                heur += REVERSE_WEIGHT
+            elif directions[i] == Directions.RIGHT and self.state.pacmanLoc.getDirection() == Directions.LEFT:
+                heur += REVERSE_WEIGHT
             if heur < min_heur:
                 min_heur = heur
                 mins = [(directions[i], targets[i])]
@@ -279,9 +296,11 @@ class OldDecisionModule:
             case Directions.RIGHT:
                 direction = b'e'
         self.sock.send(direction)
+        print(direction)
 
     def _send_socket_stop_command(self):
         self.sock.send(b'x')
+        print("stay in place")
 
     def update_state(self):
         #TODO check if prev_loc has correct x and y order and whether y value need to be re calculated
@@ -292,10 +311,13 @@ class OldDecisionModule:
 
     def tick(self):
         if self.state.gameMode == GameModes.PAUSED:
-            #self.sock.send(b'p')
+                
+            self.sock.send(b'p')
+            print("game paused")
             self.escape_queue = []
             if self.state.numPellets() == 244:
                 self.grid = copy.deepcopy(grid)
+                self.num_powerup = 4
             return
         
         if self.state:
@@ -303,32 +325,53 @@ class OldDecisionModule:
                 return
             self._update_game_state()
             p_loc = (self.state.pacmanLoc.col, 30-self.state.pacmanLoc.row)
-            surrounded = self._is_surrounded(p_loc)
-            if len(self.escape_queue) == 0 and surrounded and self.state.currTicks > 6:
-                print("generating route")
-                route = self._find_escape_route()
-                if route != None and len(route) > 0:
-                    route.pop(0)
-                self.escape_queue = route if route is not None else []
-            if len(self.escape_queue) != 0:
-                print("escaping",p_loc,self.escape_queue)
-                self._send_command_message_to_target(p_loc,self.escape_queue.pop(0))
-                return
+            # surrounded = self._is_surrounded(p_loc)
+            # if len(self.escape_queue) == 0 and surrounded and self.state.currTicks > 6:
+            #     print("generating route")
+            #     route = self._find_escape_route()
+            #     if route != None and len(route) > 0:
+            #         route.pop(0)
+            #     self.escape_queue = route if route is not None else []
+            # if len(self.escape_queue) != 0:
+            #     print("escaping",p_loc,self.escape_queue)
+            #     next_loc = self.escape_queue.pop(0)
+            #     # if (p_loc == next_loc) :
+            #     #     self.escape_queue.pop(0)
+            #     # else:
+            #     self._send_socket_command_to_target(p_loc,next_loc)
+            #     #self._send_command_message_to_target(p_loc,self.escape_queue.pop(0))
+            #     return
+            global FRIGHTENED_GHOST_WEIGHT 
+            if self.num_powerup <= 2:
+                FRIGHTENED_GHOST_WEIGHT = 2 * GHOST_WEIGHT
+            else:
+                FRIGHTENED_GHOST_WEIGHT = .3 * GHOST_WEIGHT
+            
+            # print(self.num_powerup,FRIGHTENED_GHOST_WEIGHT)
+            
             next_loc = self._find_best_target(p_loc)
             if next_loc != p_loc:
-                self._send_command_message_to_target(p_loc, next_loc)
-                #self._send_socket_command_to_target(p_loc, next_loc)
+                # self._send_command_message_to_target(p_loc, next_loc)
+                self._send_socket_command_to_target(p_loc, next_loc)
+                if self.grid[next_loc[0]][next_loc[1]] == O:
+                    self.num_powerup -= 1
+                print(self._get_direction(p_loc,next_loc))
                 return
-        #self._send_socket_stop_command()
-        self._send_stop_command()
+        self._send_socket_stop_command()
+        #self._send_stop_command()
 
     async def decisionLoop(self) -> None:
 		# Receive values as long as we have access
+        resetted = False
         while self.state.isConnected():
 			# If the current messages haven't been sent out yet, skip this iteration
             # if len(self.state.writeServerBuf):
             #     await asyncio.sleep(0)
             #     continue
+            if not resetted:
+                print("reset")
+                self.sock.send(b'r')
+                resetted = True
 
 			# Lock the game state
             self.state.lock()
@@ -342,4 +385,4 @@ class OldDecisionModule:
 			# Print that a decision has been made
 
 			# Free up the event loop
-            await asyncio.sleep(0.1)
+            await asyncio.sleep(0.05)
