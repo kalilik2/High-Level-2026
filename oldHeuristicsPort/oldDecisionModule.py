@@ -18,6 +18,8 @@ from search import bfs
 import copy
 from grid import grid
 
+import numpy as np
+
 PELLET_WEIGHT = 0.65
 GHOST_WEIGHT = 0.35
 FRIGHTENED_GHOST_WEIGHT = .3 * GHOST_WEIGHT
@@ -68,6 +70,9 @@ class OldDecisionModule:
     def _find_distance_of_closest_pellet(self, target_loc):
         return len(bfs(self.grid, target_loc, [o])) - 1
 
+    def _find_distance_of_closest_powerup(self, target_loc):
+        return len(bfs(self.grid, target_loc, [O])) - 1
+
     def _target_is_invalid(self, target_loc):
         return self.grid[target_loc[0]][target_loc[1]] in [I, n]
 
@@ -98,12 +103,12 @@ class OldDecisionModule:
                     return True
         return False
     
-    def _is_surrounded_state(self,state:GameState):
+    def _is_surrounded_state(self,state:GameState, surround_radius=SURROUND_RADIUS):
         paths_to_ghosts = self._find_paths_to_closest_ghosts_state(state)
         dists_to_ghosts = [len(x[1]) for x in paths_to_ghosts if not x[0]]
         count = 0
         for i in range(len(dists_to_ghosts)):
-            if dists_to_ghosts[i] < SURROUND_RADIUS:
+            if dists_to_ghosts[i] < surround_radius:
                 count += 1
             # for j in range(i + 1,len(dists_to_ghosts)):
             #     if dists_to_ghosts[i] < SURROUND_RADIUS and dists_to_ghosts[j] < SURROUND_RADIUS and abs(dists_to_ghosts[i] - dists_to_ghosts[j]) < SURROUND_DIFF:
@@ -115,7 +120,7 @@ class OldDecisionModule:
         '''takes in the planned direction of the pacbot and the current state. Simulates the action and returns a tuple containing three results:The updated simulated state, first boolean is whether the action is valid (is the pacbot alive). Second boolean is whether the action brings pacbot out of surrounded state'''
         simulated_state = copy.deepcopy(state)
         alive = simulated_state.simulateAction(simulated_state.updatePeriod,pacmanDir)
-        surrounded = self._is_surrounded_state(simulated_state)
+        surrounded = self._is_surrounded_state(simulated_state, surround_radius=int(1.25*SURROUND_RADIUS))
 
         return (simulated_state,alive,surrounded)
 
@@ -132,6 +137,9 @@ class OldDecisionModule:
             visited.append(self._state_to_loc(curr_state))
             new_path = copy.deepcopy(nxt[1])
             new_path.append(self._state_to_loc(curr_state))
+
+            long_path = ()
+            max_ghost_dist = 0
             
             for dir in Directions:
                 new_state_result = self._simulate_surrounded_action(curr_state,dir) # simulated state, alive, surrounded
@@ -143,6 +151,23 @@ class OldDecisionModule:
                 elif new_state_result[1] and self._state_to_loc(new_state_result[0]) not in visited and len(new_path) <= max_dist:
                     queue.append((new_state_result[0],new_path))
 
+                if(len(new_path) >= max_dist):
+
+                    ghost_paths = self.find_path_to_closest_ghosts_state(curr_state)
+
+                    ghost_dists = [len(x[1]) for x in ghost_paths]
+
+                    median = np.median(ghost_dists)
+
+                    if median > max_ghost_dist:
+
+                        max_ghost_dist = median
+
+                        long_path = new_path
+
+        return long_path
+
+
     def _find_best_target(self, p_loc):
         targets = [p_loc, (p_loc[0] - 1, p_loc[1]), (p_loc[0] + 1, p_loc[1]), (p_loc[0], p_loc[1] - 1), (p_loc[0], p_loc[1] + 1)]
         directions =  [Directions.NONE, Directions.LEFT, Directions.RIGHT, Directions.DOWN, Directions.UP]
@@ -151,7 +176,10 @@ class OldDecisionModule:
             if self._target_is_invalid(target_loc):
                 heuristics.append(float('inf'))
                 continue
-            dist_to_pellet = self._find_distance_of_closest_pellet(target_loc)
+            if self.state.numPellets != 0:
+                dist_to_pellet = self._find_distance_of_closest_pellet(target_loc)
+            else:
+                dist_to_pellet = self._find_distance_of_closest_powerup(target_loc)
             paths_to_ghosts = self._find_paths_to_closest_ghosts(target_loc)
 
             closest_ghost = (None, float('inf'))
