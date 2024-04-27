@@ -127,7 +127,7 @@ class OldDecisionModule:
     def _state_to_loc(self,state:GameState) -> tuple[int,int]:
         return (state.pacmanLoc.col,30-state.pacmanLoc.row)
     
-    def _find_escape_route(self,max_dist=SURROUND_RADIUS*3) -> list[tuple[int,int]]:
+    def _find_escape_route(self,max_dist=int(SURROUND_RADIUS*1.5)) -> list[tuple[int,int]]:
         visited = []
         queue = [(self.state, [])]
 
@@ -153,9 +153,9 @@ class OldDecisionModule:
 
                 if(len(new_path) >= max_dist):
 
-                    ghost_paths = self.find_path_to_closest_ghosts_state(curr_state)
+                    ghost_paths = self._find_paths_to_closest_ghosts_state(curr_state)
 
-                    ghost_dists = [len(x[1]) for x in ghost_paths]
+                    ghost_dists = [len(x[1]) for x in ghost_paths if not x[0]]
 
                     median = np.median(ghost_dists)
 
@@ -276,7 +276,7 @@ class OldDecisionModule:
             self._update_game_state()
             p_loc = (self.state.pacmanLoc.col, 30-self.state.pacmanLoc.row)
             surrounded = self._is_surrounded(p_loc)
-            if len(self.escape_queue) == 0 and surrounded:
+            if len(self.escape_queue) == 0 and surrounded and self.state.currTicks > 6:
                 print("generating route")
                 route = self._find_escape_route()
                 if route != None and len(route) > 0:
@@ -314,4 +314,4 @@ class OldDecisionModule:
 			# Print that a decision has been made
 
 			# Free up the event loop
-            await asyncio.sleep(0.08)
+            await asyncio.sleep(0.1)
