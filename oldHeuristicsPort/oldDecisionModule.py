@@ -20,12 +20,12 @@ from grid import grid
 
 PELLET_WEIGHT = 0.65
 GHOST_WEIGHT = 0.35
-FRIGHTENED_GHOST_WEIGHT = 2 * GHOST_WEIGHT
+FRIGHTENED_GHOST_WEIGHT = .3 * GHOST_WEIGHT
 GHOST_CUTOFF = 10
 GHOST_FRIGHTENED_CUTOFF = 13
 
-SURROUND_RADIUS = 10
-SURROUND_DIFF = 4
+SURROUND_RADIUS = 15
+SURROUND_DIFF = 5
 
 D_MESSAGES: list[bytes] = [b'w', b'a', b's', b'd', b'.']
 
@@ -118,7 +118,7 @@ class OldDecisionModule:
     def _state_to_loc(self,state:GameState) -> tuple[int,int]:
         return (state.pacmanLoc.col,30-state.pacmanLoc.row)
     
-    def _find_escape_route(self,max_dist=SURROUND_RADIUS*2) -> list[tuple[int,int]]:
+    def _find_escape_route(self,max_dist=SURROUND_RADIUS*3) -> list[tuple[int,int]]:
         visited = []
         queue = [(self.state, [])]
 
@@ -131,6 +131,9 @@ class OldDecisionModule:
             
             for dir in Directions:
                 new_state_result = self._simulate_surrounded_action(curr_state,dir)
+                new_pos = self._state_to_loc(new_state_result[0])
+                if (self.grid[new_pos[0]][new_pos[1]] == 'O'):
+                    return new_path
                 if (new_state_result[1] and new_state_result[2]):
                     return new_path
                 elif new_state_result[1] and self._state_to_loc(new_state_result[0]) not in visited and len(new_path) <= max_dist:
@@ -230,19 +233,27 @@ class OldDecisionModule:
 
     def tick(self):
         if self.state.gameMode == GameModes.PAUSED:
-            #self.sock.send(b'p')
+            #self.sock.send(b'p')\
+            if self.state.numPellets() == 244:
+                self.grid = copy.deepcopy(grid)
             return
+        
         if self.state:
             if self.state.pacmanLoc.row == 32 :
                 return
             self._update_game_state()
             p_loc = (self.state.pacmanLoc.col, 30-self.state.pacmanLoc.row)
-            if len(self.escape_queue) == 0 and self._is_surrounded(p_loc):
-                route = self._find_escape_route() 
+            surrounded = self._is_surrounded(p_loc)
+            if len(self.escape_queue) == 0 and surrounded:
+                print("generating route")
+                route = self._find_escape_route()
+                # if route != None and len(route) > 0:
+                #     route.pop(0)
                 self.escape_queue = route if route is not None else []
             if len(self.escape_queue) != 0:
+                print("escaping",p_loc,self.escape_queue)
                 self._send_command_message_to_target(p_loc,self.escape_queue.pop(0))
-                print("escaping",self.escape_queue)
+                return
             next_loc = self._find_best_target(p_loc)
             if next_loc != p_loc:
                 self._send_command_message_to_target(p_loc, next_loc)
@@ -269,7 +280,6 @@ class OldDecisionModule:
             self.state.unlock()
 
 			# Print that a decision has been made
-            print('decided')
 
 			# Free up the event loop
             await asyncio.sleep(0.08)
