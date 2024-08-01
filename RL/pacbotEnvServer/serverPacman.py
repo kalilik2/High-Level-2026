@@ -44,6 +44,20 @@ class ServerPacman(gym.Env):
         return self._get_obs()
 
     def step(self, action: Any) -> Tuple[Any | float | bool | dict]:
+        """message = self.client.connection.recv()
+
+        # Convert the message to bytes, if necessary
+        messageBytes: bytes
+        if isinstance(message, bytes):
+            messageBytes = message  # type: ignore
+        else:
+            messageBytes = message.encode('ascii')  # type: ignore
+
+        # Update the state, given this message from the server
+        self.client.state.update(messageBytes)
+        while self.client.state.writeServerBuf:
+            response: bytes = self.client.state.writeServerBuf.popleft().getBytes()
+            self.client.connection.send(response)"""
         # Take an action and return the result
         if action < 5 and action >= 0:
             server_message = ServerMessage(D_MESSAGES[action], 4).getBytes()
@@ -51,7 +65,7 @@ class ServerPacman(gym.Env):
         
         # Wait for a response from the server
         try:
-            #self.loop.run_until_complete(self.client.receiveLoop())
+            self.loop.run_until_complete(self.client.receiveLoop())
             observation = self._get_obs()
             reward = self._get_reward()
             done = self.client.state.currLives <= 0

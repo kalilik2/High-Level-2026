@@ -116,7 +116,7 @@ class PacmanClient:
 		'''
 
 		# Receive values as long as the connection is open
-		while self.isOpen():
+		if self.isOpen():
 
 			# Try to receive messages (and skip to except in case of an error)
 			try:
@@ -135,7 +135,7 @@ class PacmanClient:
 				self.state.update(messageBytes)
 
 				# Write a response back to the server if necessary
-				while self.state.writeServerBuf:
+				if self.state.writeServerBuf:
 					response: bytes = self.state.writeServerBuf.popleft().getBytes()
 					self.connection.send(response)
                     
@@ -148,7 +148,7 @@ class PacmanClient:
 			except ConnectionClosedError:
 				print('Connection lost...')
 				self.state.setConnectionStatus(False)
-				break
+				return
 
 # Main function
 async def main():
