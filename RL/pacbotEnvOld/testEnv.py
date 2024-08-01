@@ -1,5 +1,5 @@
 from gym.envs.registration import register
-from customPacMan import GridPacMan
+from RL.pacbotEnvOld.customPacMan import GridPacMan
 import gym
 
 register(

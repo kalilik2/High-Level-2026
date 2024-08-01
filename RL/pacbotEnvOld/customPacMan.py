@@ -2,7 +2,7 @@ import gym
 from gym import spaces
 import pygame
 import numpy as np
-from ghostAgent import Ghost
+from RL.pacbotEnvOld.ghostAgent import Ghost
 
 
 class GridPacMan(gym.Env):
