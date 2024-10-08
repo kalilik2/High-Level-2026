@@ -2,15 +2,8 @@ package game
 
 import (
 	"log"
-	"sync"
 	"time"
 )
-
-// Keep track of number of active game engines (should only be one)
-var activeGameEngines = 0
-
-// Mutex to protect numActiveGameEngines
-var muAGE sync.Mutex
 
 /*
 A game engine object, to act as an intermediary between the web broker
@@ -55,7 +48,7 @@ func (ge *GameEngine) Quit() {
 func (ge *GameEngine) InitGame() {
 
 	// Output buffer to store the serialized output
-	ge.outputBuf = C.malloc([]byte, 256)
+	ge.outputBuf = make([]byte, 256)
 
 	// Length of the serialized output
 	ge.serLen = 0
@@ -65,7 +58,7 @@ func (ge *GameEngine) InitGame() {
 }
 
 func (ge *GameEngine) Obs() []byte {
-	return ge.outputBuf
+	return ge.outputBuf[:ge.serLen]
 }
 
 func (ge *GameEngine) StepGame(msg []byte) {

@@ -1,8 +1,15 @@
-import ctypes
-import os
+from env import ServerPacman
+import time
 
-client = ctypes.WinDLL(os.path.join("..", "server", "build", "Game.dll"))
-
-reset_func = ctypes.WINFUNCTYPE(ctypes.c_void_p)(("Reset", client),)
-
-reset_func()
+env = ServerPacman()
+observation = env.reset()
+for _ in range(100):
+    action = env.action_space.sample()  # Sample a random action
+    observation, reward, done = env.step(action)
+    print(observation)
+    if done:
+        break
+    time.sleep(0.3)
+    
+env.close()
+print("test ended")

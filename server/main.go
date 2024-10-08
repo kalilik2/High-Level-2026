@@ -1,12 +1,12 @@
 package main
 
 import (
+	"C"
 	"fmt"
 	"log"
 	"pacbot_server/game"
 )
-
-import "C"
+import "unsafe"
 
 var ge *game.GameEngine
 
@@ -35,13 +35,14 @@ func Reset() {
 }
 
 //export Step
-func Step(msg []byte) {
-	ge.StepGame(msg)
+func Step(msg *C.char, size C.int) {
+	message := C.GoBytes(unsafe.Pointer(msg), size)
+	ge.StepGame(message)
 }
 
 //export Obs
-func Obs() []byte {
-	return ge.Obs()
+func Obs() *C.char {
+	return C.CString(string(ge.Obs()))
 }
 
 func main() {

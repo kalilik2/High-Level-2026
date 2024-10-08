@@ -3,6 +3,7 @@ import gym
 from gym import spaces
 import numpy as np
 import os
+import gameState
 
 import ctypes
 
@@ -11,8 +12,13 @@ class ServerPacman(gym.Env):
 
         self.last_score = 0
 
-        self.client = ctypes.WinDLL(os.path.join("..", "server", "build", "Game.dll"))
-        self.reset_func = ctypes.WINFUNCTYPE()(("Reset", self.client),)
+        self.state = gameState.GameState()
+
+        self.dll = ctypes.WinDLL(os.path.join("..", "server", "build", "Game.dll"))
+
+        self.reset_func = ctypes.WINFUNCTYPE(ctypes.c_void_p)(("Reset", self.dll),)
+        self.step_func = ctypes.WINFUNCTYPE(ctypes.c_void_p, ctypes.POINTER(ctypes.c_byte), ctypes.c_int)(("Step", self.dll),)
+        self.obs_func = ctypes.WINFUNCTYPE(ctypes.POINTER(ctypes.c_byte))(("Obs", self.dll),)
 
 
         self.observation_space = spaces.Dict(
@@ -33,47 +39,31 @@ class ServerPacman(gym.Env):
         self.action_space = spaces.Discrete(5)
     
     def reset(self) -> Tuple[Any, dict]:
-        self.loop.run_until_complete(self.client.disconnect())
-        self.loop.run_until_complete(self.client.connect())
-        self.client.connection.send(b'R')
-        self.client.connection.send(b'P')
+        self.reset_func()
         return self._get_obs()
 
     def step(self, action: Any) -> Tuple[Any | float | bool | dict]:
-        """message = self.client.connection.recv()
-
-        # Convert the message to bytes, if necessary
-        messageBytes: bytes
-        if isinstance(message, bytes):
-            messageBytes = message  # type: ignore
-        else:
-            messageBytes = message.encode('ascii')  # type: ignore
-
-        # Update the state, given this message from the server
-        self.client.state.update(messageBytes)
-        while self.client.state.writeServerBuf:
-            response: bytes = self.client.state.writeServerBuf.popleft().getBytes()
-            self.client.connection.send(response)"""
         # Take an action and return the result
-        if action < 5 and action >= 0:
-            server_message = ServerMessage(D_MESSAGES[action], 4).getBytes()
-            self.client.connection.send(server_message)
+        # if action < 5 and action >= 0:
+        #     server_message = ServerMessage(D_MESSAGES[action], 4).getBytes()
+        #     self.client.connection.send(server_message)
         
         # Wait for a response from the server
-        try:
-            self.loop.run_until_complete(self.client.receiveLoop())
-            observation = self._get_obs()
-            reward = self._get_reward()
-            done = self.client.state.currLives <= 0
-            return observation, reward, done
-        except ConnectionClosedError:
-            self.client.state.setConnectionStatus(False)
-            return None, 0, True
+        message = b"a"
+        byte_data = (ctypes.c_byte * len(message))
+        byte_pointer = byte_data(*message)
+
+        self.step_func(byte_pointer, len(message))
+        observation = self._get_obs()
+        reward = self._get_reward()
+        done = self.state.currLives <= 0
+        return observation, reward, done
 
     def _get_obs(self):
-        ghosts = self.client.state.ghosts
+        self.state.update(ctypes.cast(self.obs_func(), ctypes.POINTER(ctypes.c_byte * 159)).contents)
+        ghosts = self.state.ghosts
         return {
-            "pacbot_position": np.array([self.client.state.pacmanLoc.col,self.client.state.pacmanLoc.row]),
+            "pacbot_position": np.array([self.state.pacmanLoc.col,self.state.pacmanLoc.row]),
             "red_ghost_position": np.array([ghosts[0].location.col,ghosts[0].location.row]),
             "pink_ghost_position": np.array([ghosts[1].location.col,ghosts[1].location.row]),
             "blue_ghost_position": np.array([ghosts[2].location.col,ghosts[2].location.row]),
@@ -82,16 +72,15 @@ class ServerPacman(gym.Env):
             "pink_ghost_frightened": ghosts[1].isFrightened(),
             "blue_ghost_frightened": ghosts[2].isFrightened(),
             "orange_ghost_frightened": ghosts[3].isFrightened(),
-            "cherry_on": self.client.state.fruitSteps > 0
+            "cherry_on": self.state.fruitSteps > 0
         }
 
     def _get_reward(self):
-        new_score = self.client.state.currScore
+        new_score = self.state.currScore
         reward = new_score - self.last_score
         self.last_score = new_score
         return reward
 
     def close(self):
         # Close the environment and clean up resources
-        self.loop.run_until_complete(self.client.disconnect())
-        self.loop.close()
+        self.reset_func()
