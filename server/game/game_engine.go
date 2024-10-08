@@ -108,15 +108,5 @@ func (ge *GameEngine) StepGame(msg []byte) {
 		ge.state.updateAllGhosts()
 		ge.state.handleStepEvents()
 		ge.state.planAllGhosts()
-		ge.justTicked = true
-	}
-	/* STEP 6: Update the game state for the next tick */
-
-	// Increment the number of ticks
-	if !ge.state.isPaused() {
-		ge.justTicked = true
-		ge.state.nextTick()
-	} else {
-		ge.justTicked = false
 	}
 }
