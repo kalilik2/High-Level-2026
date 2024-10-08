@@ -155,8 +155,6 @@ func newGameState() *gameState {
 func (gs *gameState) getCurrTicks() uint16 {
 
 	// (Read) lock the current ticks
-	gs.muTicks.RLock()
-	defer gs.muTicks.RUnlock()
 
 	// Return the current ticks
 	return gs.currTicks
@@ -177,11 +175,9 @@ func (gs *gameState) nextTick() {
 	}
 
 	// (Write) lock the current ticks
-	gs.muTicks.Lock()
 	{
 		gs.currTicks++ // Update the current ticks
 	}
-	gs.muTicks.Unlock()
 }
 
 /**************************** Upd Period Functions ****************************/
@@ -190,8 +186,6 @@ func (gs *gameState) nextTick() {
 func (gs *gameState) getUpdatePeriod() uint8 {
 
 	// (Read) lock the update period
-	gs.muPeriod.RLock()
-	defer gs.muPeriod.RUnlock()
 
 	// Return the update period
 	return gs.updatePeriod
@@ -205,11 +199,9 @@ func (gs *gameState) setUpdatePeriod(period uint8) {
 		gs.getUpdatePeriod(), period, gs.getCurrTicks())
 
 	// (Write) lock the update period
-	gs.muPeriod.Lock()
 	{
 		gs.updatePeriod = period // Update the update period
 	}
-	gs.muPeriod.Unlock()
 }
 
 /******************************* Mode Functions *******************************/
@@ -222,8 +214,6 @@ func (gs *gameState) setUpdatePeriod(period uint8) {
 func (gs *gameState) getScore() uint16 {
 
 	// (Read) lock the current score
-	gs.muScore.RLock()
-	defer gs.muScore.RUnlock()
 
 	// Return the current score
 	return gs.currScore
@@ -237,11 +227,9 @@ func (gs *gameState) incrementScore(change uint16) {
 	score = min(score+uint32(change), 65535)
 
 	// (Write) lock the current score
-	gs.muScore.Lock()
 	{
 		gs.currScore = uint16(score) // Update the current score
 	}
-	gs.muScore.Unlock()
 }
 
 /**************************** Game Level Functions ****************************/
@@ -250,8 +238,6 @@ func (gs *gameState) incrementScore(change uint16) {
 func (gs *gameState) getLevel() uint8 {
 
 	// (Read) lock the current level
-	gs.muLevel.RLock()
-	defer gs.muLevel.RUnlock()
 
 	// Return the current level
 	return gs.currLevel
@@ -265,7 +251,6 @@ func (gs *gameState) setLevel(level uint8) {
 		gs.getLevel(), level, gs.getCurrTicks())
 
 	// (Write) lock the current level
-	gs.muLevel.Lock()
 	{
 		gs.currLevel = level // Update the level
 
@@ -273,7 +258,6 @@ func (gs *gameState) setLevel(level uint8) {
 		suggestedPeriod := int(initUpdatePeriod) - 2*(int(level)-1)
 		gs.setUpdatePeriod(uint8(max(1, suggestedPeriod)))
 	}
-	gs.muLevel.Unlock()
 }
 
 // Helper function to increment the game level
@@ -292,7 +276,6 @@ func (gs *gameState) incrementLevel() {
 		level, level+1, gs.getCurrTicks())
 
 	// (Write) lock the current level
-	gs.muLevel.Lock()
 	{
 		gs.currLevel++ // Update the level
 
@@ -300,7 +283,6 @@ func (gs *gameState) incrementLevel() {
 		suggestedPeriod := int(initUpdatePeriod) - 2*int(level)
 		gs.setUpdatePeriod(uint8(max(1, suggestedPeriod)))
 	}
-	gs.muLevel.Unlock()
 }
 
 /**************************** Game Lives Functions ****************************/
@@ -309,8 +291,6 @@ func (gs *gameState) incrementLevel() {
 func (gs *gameState) getLives() uint8 {
 
 	// (Read) lock the current lives
-	gs.muLives.RLock()
-	defer gs.muLives.RUnlock()
 
 	// Return the current lives
 	return gs.currLives
@@ -324,11 +304,9 @@ func (gs *gameState) setLives(lives uint8) {
 		gs.getLives(), lives)
 
 	// (Write) lock the current lives
-	gs.muLives.Lock()
 	{
 		gs.currLives = lives // Update the lives
 	}
-	gs.muLives.Unlock()
 }
 
 // Helper function to decrement the lives left
@@ -347,11 +325,9 @@ func (gs *gameState) decrementLives() {
 		lives, lives-1, gs.getCurrTicks())
 
 	// (Write) lock the current lives
-	gs.muLives.Lock()
 	{
 		gs.currLives-- // Update the lives
 	}
-	gs.muLives.Unlock()
 }
 
 /****************************** Pellet Functions ******************************/
@@ -360,8 +336,6 @@ func (gs *gameState) decrementLives() {
 func (gs *gameState) getNumPellets() uint16 {
 
 	// (Read) lock the number of pellets
-	gs.muPellets.RLock()
-	defer gs.muPellets.RUnlock()
 
 	// Return the number of pellets
 	return gs.numPellets
@@ -371,20 +345,17 @@ func (gs *gameState) getNumPellets() uint16 {
 func (gs *gameState) decrementNumPellets() {
 
 	// (Write) lock the number of pellets
-	gs.muPellets.Lock()
 	{
 		if gs.numPellets != 0 {
 			gs.numPellets--
 		}
 	}
-	gs.muPellets.Unlock()
 }
 
 // Reset all the pellets on the board
 func (gs *gameState) resetPellets() {
 
 	// (Write) lock the pellets array and number of pellets
-	gs.muPellets.Lock()
 	{
 		// Copy over pellet bit array
 		copy(gs.pellets[:], initPellets[:])
@@ -392,7 +363,6 @@ func (gs *gameState) resetPellets() {
 		// Set the number of pellets to be the default
 		gs.numPellets = initPelletCount
 	}
-	gs.muPellets.Unlock()
 }
 
 /************************** Fruit Spawning Functions **************************/
@@ -401,8 +371,6 @@ func (gs *gameState) resetPellets() {
 func (gs *gameState) getFruitSteps() uint8 {
 
 	// (Read) lock the fruit steps
-	gs.muFruit.RLock()
-	defer gs.muFruit.RUnlock()
 
 	// Return the fruit steps
 	return gs.fruitSteps
@@ -419,24 +387,20 @@ func (gs *gameState) fruitExists() bool {
 func (gs *gameState) setFruitSteps(steps uint8) {
 
 	// (Write) lock the fruit steps
-	gs.muFruit.Lock()
 	{
 		gs.fruitSteps = steps // Set the fruit steps
 	}
-	gs.muFruit.Unlock()
 }
 
 // Helper function to decrement the number of fruit steps
 func (gs *gameState) decrementFruitSteps() {
 
 	// (Write) lock the fruit steps
-	gs.muFruit.Lock()
 	{
 		if gs.fruitSteps != 0 {
 			gs.fruitSteps-- // Decrease the fruit steps
 		}
 	}
-	gs.muFruit.Unlock()
 }
 
 /***************************** Level Steps Passed *****************************/
@@ -445,8 +409,6 @@ func (gs *gameState) decrementFruitSteps() {
 func (gs *gameState) getLevelSteps() uint16 {
 
 	// (Read) lock the level steps
-	gs.muLevelSteps.RLock()
-	defer gs.muLevelSteps.RUnlock()
 
 	// Return the level steps
 	return gs.levelSteps
@@ -456,24 +418,20 @@ func (gs *gameState) getLevelSteps() uint16 {
 func (gs *gameState) setLevelSteps(steps uint16) {
 
 	// (Write) lock the level steps
-	gs.muLevelSteps.Lock()
 	{
 		gs.levelSteps = steps // Set the level steps
 	}
-	gs.muLevelSteps.Unlock()
 }
 
 // Helper function to decrement the number of steps until the mode changes
 func (gs *gameState) decrementLevelSteps() {
 
 	// (Write) lock the level steps
-	gs.muLevelSteps.Lock()
 	{
 		if gs.levelSteps != 0 {
 			gs.levelSteps-- // Decrease the level steps
 		}
 	}
-	gs.muLevelSteps.Unlock()
 }
 
 /***************************** Step-Related Events ****************************/

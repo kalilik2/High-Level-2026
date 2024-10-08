@@ -52,7 +52,7 @@ func (gs *gameState) interpretCommand(msg []byte) bool {
 	// Move right (increase column index)
 	case 'd':
 		gs.movePacmanDir(right)
-	
+
 	// Absolute position (from tracking)
 	case 'x':
 		if len(msg) != 3 {

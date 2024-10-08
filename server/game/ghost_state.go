@@ -79,30 +79,24 @@ func newGhostState(_gameState *gameState, _color uint8) *ghostState {
 func (g *ghostState) setFrightSteps(steps uint8) {
 
 	// (Write) lock the ghost state
-	g.muState.Lock()
 	{
 		g.frightSteps = steps
 	}
-	g.muState.Unlock()
 }
 
 // Decrement the fright steps of a ghost
 func (g *ghostState) decFrightSteps() {
 
 	// (Write) lock the ghost state
-	g.muState.Lock()
 	{
 		g.frightSteps--
 	}
-	g.muState.Unlock()
 }
 
 // Get the fright steps of a ghost
 func (g *ghostState) getFrightSteps() uint8 {
 
 	// (Read) lock the ghost state
-	g.muState.RLock()
-	defer g.muState.RUnlock()
 
 	// Return the current fright steps
 	return g.frightSteps
@@ -112,8 +106,6 @@ func (g *ghostState) getFrightSteps() uint8 {
 func (g *ghostState) isFrightened() bool {
 
 	// (Read) lock the ghost state
-	g.muState.RLock()
-	defer g.muState.RUnlock()
 
 	// Return whether there is at least one fright step left
 	return g.frightSteps > 0
@@ -125,30 +117,24 @@ func (g *ghostState) isFrightened() bool {
 func (g *ghostState) setTrappedSteps(steps uint8) {
 
 	// (Write) lock the ghost state
-	g.muState.Lock()
 	{
 		g.trappedSteps = steps
 	}
-	g.muState.Unlock()
 }
 
 // Decrement the trapped steps of a ghost
 func (g *ghostState) decTrappedSteps() {
 
 	// (Write) lock the ghost state
-	g.muState.Lock()
 	{
 		g.trappedSteps--
 	}
-	g.muState.Unlock()
 }
 
 // Check if a ghost is trapped
 func (g *ghostState) isTrapped() bool {
 
 	// (Read) lock the ghost state
-	g.muState.RLock()
-	defer g.muState.RUnlock()
 
 	// Return whether there is at least one fright step left
 	return g.trappedSteps > 0
@@ -160,19 +146,15 @@ func (g *ghostState) isTrapped() bool {
 func (g *ghostState) setSpawning(spawning bool) {
 
 	// (Write) lock the ghost state
-	g.muState.Lock()
 	{
 		g.spawning = spawning
 	}
-	g.muState.Unlock()
 }
 
 // Check if a ghost is spawning
 func (g *ghostState) isSpawning() bool {
 
 	// (Read) lock the ghost state
-	g.muState.RLock()
-	defer g.muState.RUnlock()
 
 	// Return the current ghost spawning flag
 	return g.spawning
@@ -184,19 +166,15 @@ func (g *ghostState) isSpawning() bool {
 func (g *ghostState) setEaten(eaten bool) {
 
 	// (Write) lock the ghost state
-	g.muState.Lock()
 	{
 		g.eaten = eaten
 	}
-	g.muState.Unlock()
 }
 
 // Check if a ghost is eaten
 func (g *ghostState) isEaten() bool {
 
 	// (Read) lock the ghost state
-	g.muState.RLock()
-	defer g.muState.RUnlock()
 
 	// Return the current ghost eaten flag
 	return g.eaten

@@ -64,8 +64,6 @@ func serUint32(num uint32, outputBuf []byte, startIdx int) int {
 func serLocation(loc *locationState, outputBuf []byte, startIdx int) int {
 
 	// (Read) lock the location state
-	loc.RLock()
-	defer loc.RUnlock()
 
 	// Cover each coordinate of the location, one at a time
 	outputBuf[startIdx+0] = byte((dRow[loc.dir] << 6) | loc.row)
@@ -154,8 +152,6 @@ func (gs *gameState) serGhostCombo(outputBuf []byte, startIdx int) int {
 func (gs *gameState) serPellets(outputBuf []byte, startIdx int) int {
 
 	// (Read) lock the pellets array
-	gs.muPellets.RLock()
-	defer gs.muPellets.RUnlock()
 
 	// Loop over each row
 	for row := int8(0); row < mazeRows; row++ {
@@ -182,7 +178,6 @@ func (gs *gameState) serPacman(outputBuf []byte, startIdx int) int {
 func (gs *gameState) serFruit(outputBuf []byte, startIdx int) int {
 
 	// (Read) lock the fruit state
-	gs.muFruit.RLock()
 	{
 		if gs.fruitExists() { // Serialize the fruit's location if it exists
 			startIdx = serLocation(gs.fruitLoc, outputBuf, startIdx)
@@ -190,7 +185,6 @@ func (gs *gameState) serFruit(outputBuf []byte, startIdx int) int {
 			startIdx = serLocation(emptyLoc, outputBuf, startIdx)
 		}
 	}
-	gs.muFruit.RUnlock()
 
 	// Serialize the number of steps the fruit has been spawned
 	fruitSteps := gs.getFruitSteps()
@@ -214,8 +208,6 @@ func (gs *gameState) serGhost(color uint8, outputBuf []byte, startIdx int) int {
 	startIdx = serLocation(g.loc, outputBuf, startIdx)
 
 	// Lock the ghost's other state variables
-	g.muState.RLock()
-	defer g.muState.RUnlock()
 
 	// Add a flag at the 7th (highest) bit to indicate spawning
 	var spawnFlag uint8 = 0

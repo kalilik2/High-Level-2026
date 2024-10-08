@@ -55,7 +55,7 @@ func (ge *GameEngine) Quit() {
 func (ge *GameEngine) InitGame() {
 
 	// Output buffer to store the serialized output
-	ge.outputBuf = make([]byte, 256)
+	ge.outputBuf = C.malloc([]byte, 256)
 
 	// Length of the serialized output
 	ge.serLen = 0
@@ -64,7 +64,11 @@ func (ge *GameEngine) InitGame() {
 	ge.justTicked = true
 }
 
-func (ge *GameEngine) StepGame(msg []byte) []byte {
+func (ge *GameEngine) Obs() []byte {
+	return ge.outputBuf
+}
+
+func (ge *GameEngine) StepGame(msg []byte) {
 	/*
 		If the game did not just tick, we know it was paused, so we can skip
 		these steps as they were already done during the first paused tick
@@ -105,15 +109,6 @@ func (ge *GameEngine) StepGame(msg []byte) []byte {
 	ge.serLen = ge.state.serFull(ge.outputBuf, 0)
 
 	/* STEP 4: Write the serialized game state to the output channel */
-
-	// Check if a write will be blocked, and try to write the serialized state
-	output := ge.outputBuf[:ge.serLen]
-
-	/*
-		If the write was blocked for too long (> 1ms), send a warning
-		to the terminal
-	*/
-
 	/* STEP 5: Read the input channel and update the game state accordingly */
 
 	rst := ge.state.interpretCommand(msg)
@@ -133,6 +128,4 @@ func (ge *GameEngine) StepGame(msg []byte) []byte {
 	} else {
 		ge.justTicked = false
 	}
-
-	return output
 }

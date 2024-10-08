@@ -64,10 +64,6 @@ func (gs *gameState) pelletAt(row int8, col int8) bool {
 		return false
 	}
 
-	// (Read) lock the pellets array
-	gs.muPellets.RLock()
-	defer gs.muPellets.RUnlock()
-
 	// Returns the bit of the pellet row corresponding to the column
 	return getBit(gs.pellets[row], col)
 }
@@ -208,8 +204,6 @@ func (gs *gameState) checkCollisions() {
 func (gs *gameState) deathReset() {
 
 	// Acquire the Pacman control lock, to prevent other Pacman movement
-	gs.muPacman.Lock()
-	defer gs.muPacman.Unlock()
 
 	// Set the game to be paused at the next update
 	gs.setPauseOnUpdate(true)
@@ -268,11 +262,7 @@ func (gs *gameState) levelReset() {
 func (gs *gameState) movePacmanDir(dir uint8) {
 
 	// Acquire the Pacman control lock, to prevent other Pacman movement
-	gs.muPacman.Lock()
 	defer func() {
-
-		// Unlock when we return
-		gs.muPacman.Unlock()
 
 		// Check collisions with all the ghosts
 		gs.checkCollisions()
@@ -336,10 +326,8 @@ func (gs *gameState) movePacmanAbsolute(newRow, newCol int8) {
 			"Tracking performance is likely degraded\033[0m")
 
 		// Acquire the Pacman control lock, to prevent other Pacman movement
-		gs.muPacman.Lock()
 		defer func() {
 			// Unlock when we return
-			gs.muPacman.Unlock()
 
 			// Check collisions with all the ghosts
 			gs.checkCollisions()
@@ -452,8 +440,6 @@ search_loop:
 // Move Pacman back to its spawn point, if necessary
 func (gs *gameState) tryRespawnPacman() {
 	// Acquire the Pacman control lock, to prevent other Pacman movement
-	gs.muPacman.Lock()
-	defer gs.muPacman.Unlock()
 
 	// Set Pacman to be in its original state
 	if gs.pacmanLoc.isEmpty() && gs.getLives() > 0 {
@@ -467,8 +453,6 @@ func (gs *gameState) tryRespawnPacman() {
 func (gs *gameState) frightenAllGhosts() {
 
 	// Acquire the ghost control lock, to prevent other ghost movement decisions
-	gs.muGhosts.Lock()
-	defer gs.muGhosts.Unlock()
 
 	// Reset the ghost respawn combo back to 0
 	gs.ghostCombo = 0
@@ -507,8 +491,6 @@ func (gs *gameState) reverseAllGhosts() {
 func (gs *gameState) resetAllGhosts() {
 
 	// Acquire the ghost control lock, to prevent other ghost movement
-	gs.muGhosts.Lock()
-	defer gs.muGhosts.Unlock()
 
 	// Reset the ghost respawn combo back to 0
 	gs.ghostCombo = 0
@@ -518,7 +500,7 @@ func (gs *gameState) resetAllGhosts() {
 
 	// Reset each of the ghosts
 	for _, ghost := range gs.ghosts {
-		go ghost.reset()
+		ghost.reset()
 	}
 
 	// Wait for the resets to finish
@@ -541,8 +523,6 @@ func (gs *gameState) respawnGhosts(
 	numGhostRespawns int, ghostRespawnFlag uint8) {
 
 	// Acquire the ghost control lock, to prevent other ghost movement
-	gs.muGhosts.Lock()
-	defer gs.muGhosts.Unlock()
 
 	// Add relevant ghosts to a wait group
 	gs.wgGhosts.Add(numGhostRespawns)
@@ -572,15 +552,13 @@ func (gs *gameState) respawnGhosts(
 func (gs *gameState) updateAllGhosts() {
 
 	// Acquire the ghost control lock, to prevent other ghost movement
-	gs.muGhosts.Lock()
-	defer gs.muGhosts.Unlock()
 
 	// Add relevant ghosts to a wait group
 	gs.wgGhosts.Add(int(numColors))
 
 	// Loop over the individual ghosts
 	for _, ghost := range gs.ghosts {
-		go ghost.update()
+		ghost.update()
 	}
 
 	// Wait for the respawns to finish
@@ -591,15 +569,13 @@ func (gs *gameState) updateAllGhosts() {
 func (gs *gameState) planAllGhosts() {
 
 	// Acquire the ghost control lock, to prevent other ghost movement
-	gs.muGhosts.Lock()
-	defer gs.muGhosts.Unlock()
 
 	// Add pending ghost plans
 	gs.wgGhosts.Add(int(numColors))
 
 	// Plan each ghost's next move concurrently
 	for _, ghost := range gs.ghosts {
-		go ghost.plan()
+		ghost.plan()
 	}
 
 	// Wait until all pending ghost plans are complete

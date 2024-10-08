@@ -35,8 +35,13 @@ func Reset() {
 }
 
 //export Step
-func Step(msg []uint8) []uint8 {
-	return ge.StepGame(msg)
+func Step(msg []byte) {
+	ge.StepGame(msg)
+}
+
+//export Obs
+func Obs() []byte {
+	return ge.Obs()
 }
 
 func main() {

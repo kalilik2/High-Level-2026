@@ -23,8 +23,6 @@ var modeNames [numModes]string = [...]string{
 func (gs *gameState) getMode() uint8 {
 
 	// (Read) lock the game mode
-	gs.muMode.RLock()
-	defer gs.muMode.RUnlock()
 
 	// Return the current game mode
 	return gs.mode
@@ -43,11 +41,9 @@ func (gs *gameState) setMode(mode uint8) {
 	}
 
 	// (Write) lock the game mode
-	gs.muMode.Lock()
 	{
 		gs.mode = mode // Update the game mode
 	}
-	gs.muMode.Unlock()
 }
 
 /***************************** Last Unpaused Mode *****************************/
@@ -56,8 +52,6 @@ func (gs *gameState) setMode(mode uint8) {
 func (gs *gameState) getLastUnpausedMode() uint8 {
 
 	// (Read) lock the game mode
-	gs.muMode.RLock()
-	defer gs.muMode.RUnlock()
 
 	// If the current mode is not paused, return it
 	if gs.mode != paused {
@@ -82,11 +76,9 @@ func (gs *gameState) setLastUnpausedMode(mode uint8) {
 	}
 
 	// (Write) lock the game mode
-	gs.muMode.Lock()
 	{
 		gs.lastUnpausedMode = mode // Update the game mode
 	}
-	gs.muMode.Unlock()
 }
 
 /******************************** Pause / Play ********************************/
@@ -137,8 +129,6 @@ func (gs *gameState) play() {
 func (gs *gameState) getPauseOnUpdate() bool {
 
 	// (Read) lock the game mode
-	gs.muMode.RLock()
-	defer gs.muMode.RUnlock()
 
 	// Return whether the pause on update flag
 	return gs.pauseOnUpdate
@@ -148,11 +138,9 @@ func (gs *gameState) getPauseOnUpdate() bool {
 func (gs *gameState) setPauseOnUpdate(flag bool) {
 
 	// (Write) lock the game mode
-	gs.muMode.Lock()
 	{
 		gs.pauseOnUpdate = flag // Set a flag to pause at the next update
 	}
-	gs.muMode.Unlock()
 }
 
 /********************************* Mode Steps *********************************/
@@ -161,8 +149,6 @@ func (gs *gameState) setPauseOnUpdate(flag bool) {
 func (gs *gameState) getModeSteps() uint8 {
 
 	// (Read) lock the mode steps
-	gs.muModeSteps.RLock()
-	defer gs.muModeSteps.RUnlock()
 
 	// Return the mode steps
 	return gs.modeSteps
@@ -172,22 +158,18 @@ func (gs *gameState) getModeSteps() uint8 {
 func (gs *gameState) setModeSteps(steps uint8) {
 
 	// (Write) lock the mode steps
-	gs.muModeSteps.Lock()
 	{
 		gs.modeSteps = steps // Set the mode steps
 	}
-	gs.muModeSteps.Unlock()
 }
 
 // Helper function to decrement the number of steps until the mode changes
 func (gs *gameState) decrementModeSteps() {
 
 	// (Write) lock the mode steps
-	gs.muModeSteps.Lock()
 	{
 		if gs.modeSteps != 0 {
 			gs.modeSteps-- // Decrease the mode steps
 		}
 	}
-	gs.muModeSteps.Unlock()
 }

@@ -75,7 +75,8 @@ extern "C" {
 #endif
 
 extern __declspec(dllexport) void Reset();
-extern __declspec(dllexport) GoSlice Step(GoSlice msg);
+extern __declspec(dllexport) void Step(GoSlice msg);
+extern __declspec(dllexport) GoSlice Obs();
 
 #ifdef __cplusplus
 }

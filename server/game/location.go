@@ -48,8 +48,6 @@ func newLocationState(_row int8, _col int8, _dir uint8) *locationState {
 func newLocationStateCopy(_loc *locationState) *locationState {
 
 	// Just to be thread safe, (read) lock the other state
-	_loc.RLock()
-	defer _loc.RUnlock()
 
 	// Copy over the variables into a new location state
 	return &locationState{
@@ -65,12 +63,6 @@ func newLocationStateCopy(_loc *locationState) *locationState {
 func (loc *locationState) collidesWith(loc2 *locationState) bool {
 
 	// (Read) lock the states (to prevent other reads or writes)
-	loc.RLock()
-	loc2.RLock()
-	defer func() {
-		loc.RUnlock()
-		loc2.RUnlock()
-	}()
 
 	// If any of the rows or columns is at least 32, they don't collide
 	if loc.row >= 32 || loc.col >= 32 || loc2.row >= 32 || loc2.col >= 32 {
@@ -85,11 +77,6 @@ func (loc *locationState) collidesWith(loc2 *locationState) bool {
 func (loc *locationState) isEmpty() bool {
 
 	// (Read) lock the states (to prevent other reads or writes)
-	loc.RLock()
-	defer func() {
-		loc.RUnlock()
-	}()
-
 	// Return if both coordinates match
 	return ((loc.row == emptyLoc.row) && (loc.col == emptyLoc.col))
 }
@@ -98,8 +85,6 @@ func (loc *locationState) isEmpty() bool {
 func (loc *locationState) getDir() uint8 {
 
 	// Lock the states for thread safety
-	loc.RLock()
-	defer loc.RUnlock()
 
 	// Return the direction
 	return loc.dir
@@ -129,8 +114,6 @@ func (loc *locationState) getReversedDir() uint8 {
 func (loc *locationState) getCoords() (int8, int8) {
 
 	// Lock the states for thread safety
-	loc.RLock()
-	defer loc.RUnlock()
 
 	// Return the pair of coordinates
 	return (loc.row),
@@ -141,8 +124,6 @@ func (loc *locationState) getCoords() (int8, int8) {
 func (loc *locationState) getNeighborCoords(dir uint8) (int8, int8) {
 
 	// Lock the states for thread safety
-	loc.RLock()
-	defer loc.RUnlock()
 
 	// Add the deltas to the coordinates and return the pair
 	return (loc.row + dRow[dir]),
@@ -156,8 +137,6 @@ of a given location state
 func (loc *locationState) getAheadCoords(spaces int8) (int8, int8) {
 
 	// Lock the states for thread safety
-	loc.RLock()
-	defer loc.RUnlock()
 
 	// Add the deltas to the coordinates and return the pair
 	return (loc.row + dRow[loc.dir]*spaces),
@@ -193,8 +172,6 @@ func (loc *locationState) advanceFrom(loc2 *locationState) {
 func (loc *locationState) updateDir(dir uint8) {
 
 	// Lock the state for thread safety
-	loc.Lock()
-	defer loc.Unlock()
 
 	// Update the values
 	loc.dir = dir
@@ -204,8 +181,6 @@ func (loc *locationState) updateDir(dir uint8) {
 func (loc *locationState) updateCoords(row int8, col int8) {
 
 	// Lock the state for thread safety
-	loc.Lock()
-	defer loc.Unlock()
 
 	// Update the values
 	loc.row = row
