@@ -58,6 +58,7 @@ func (ge *GameEngine) InitGame() {
 }
 
 func (ge *GameEngine) Obs() []byte {
+	ge.serLen = ge.state.serFull(ge.outputBuf, 0)
 	return ge.outputBuf[:ge.serLen]
 }
 
@@ -66,40 +67,37 @@ func (ge *GameEngine) StepGame(msg []byte) {
 		If the game did not just tick, we know it was paused, so we can skip
 		these steps as they were already done during the first paused tick
 	*/
-	if ge.justTicked && ge.state.updateReady() {
-		/* STEP 1: Update the ghost positions if necessary */
+	/* STEP 1: Update the ghost positions if necessary */
 
-		// Update all ghosts at once
-		ge.state.updateAllGhosts()
+	// Update all ghosts at once
+	ge.state.updateAllGhosts()
 
-		// Try to respawn Pacman (if it is at an empty location)
-		ge.state.tryRespawnPacman()
+	// Try to respawn Pacman (if it is at an empty location)
+	ge.state.tryRespawnPacman()
 
-		// If we should pause upon updating, do so
-		if ge.state.getPauseOnUpdate() {
-			ge.state.pause()
-			ge.state.setPauseOnUpdate(false)
-		}
-
-		// Check for collisions
-		ge.state.checkCollisions()
-
-		/*
-			Decrement all step counters, and decide if the mode, penalty,
-			or fruit states should change
-		*/
-		ge.state.handleStepEvents()
-
-		/* STEP 2: Start planning the next ghost moves if an update happened */
-
-		// Plan the next ghost moves
-		ge.state.planAllGhosts()
+	// If we should pause upon updating, do so
+	if ge.state.getPauseOnUpdate() {
+		ge.state.pause()
+		ge.state.setPauseOnUpdate(false)
 	}
+
+	// Check for collisions
+	ge.state.checkCollisions()
+
+	/*
+		Decrement all step counters, and decide if the mode, penalty,
+		or fruit states should change
+	*/
+	ge.state.handleStepEvents()
+
+	/* STEP 2: Start planning the next ghost moves if an update happened */
+
+	// Plan the next ghost moves
+	ge.state.planAllGhosts()
 
 	/* STEP 3: Serialize the current game state to the output buffer */
 
 	// Re-serialize the current state
-	ge.serLen = ge.state.serFull(ge.outputBuf, 0)
 
 	/* STEP 4: Write the serialized game state to the output channel */
 	/* STEP 5: Read the input channel and update the game state accordingly */
