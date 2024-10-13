@@ -269,10 +269,6 @@ func (gs *gameState) movePacmanDir(dir uint8) {
 	}()
 
 	// Ignore the command if the game is paused
-	if gs.isPaused() || gs.getPauseOnUpdate() {
-		return
-	}
-
 	// Shorthand to make computation simpler
 	pLoc := gs.pacmanLoc
 
@@ -295,9 +291,6 @@ func (gs *gameState) movePacmanDir(dir uint8) {
 // Move pacman to destination along shortest path (CV update)
 func (gs *gameState) movePacmanAbsolute(newRow, newCol int8) {
 	// Don't update position if we're paused
-	if gs.isPaused() || gs.getPauseOnUpdate() {
-		return
-	}
 
 	// Reject invalid coords
 	if gs.wallAt(newRow, newCol) {
