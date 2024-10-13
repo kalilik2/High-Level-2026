@@ -113,7 +113,7 @@ class ServerPacman(gym.Env):
 
         self.state = gameState.GameState()
 
-        self.dll = ctypes.WinDLL(os.path.join("..", "server", "build", "Game.dll"))
+        self.dll = ctypes.WinDLL(os.path.join(os.path.abspath(os.path.dirname(__file__)), "..", "server", "build", "Game.dll"))
 
         self.reset_func = ctypes.WINFUNCTYPE(ctypes.c_void_p)(("Reset", self.dll),)
         self.update_func = ctypes.WINFUNCTYPE(ctypes.c_void_p)(("Update", self.dll),)
