@@ -1,14 +1,106 @@
+import enum
 from typing import Any, Tuple
-import gym
-from gym import spaces
+import gymnasium as gym
+from gymnasium import spaces
 import numpy as np
 import os
 import gameState
+import typing
 
 import ctypes
+import pygame
+
+from walls import get
+
+pygame.init()
+
+class Display:
+    SCALE = 20
+    ROWS = 31
+    COLS = 28
+
+    class Shape(enum.Enum):
+        CIRCLE = 0
+        SQUARE = 1
+
+    def __init__(self):
+        size = (Display.SCALE * Display.COLS, Display.SCALE * Display.ROWS)
+        self.window = pygame.display.set_mode(size)
+        self.canvas = pygame.surface.Surface(size)
+
+    def drawItem(self, canvas: pygame.Surface, color: typing.Tuple[float], position: typing.Tuple[int], shape: Shape, scale = 1):
+        row, col = position
+        x, y = col * Display.SCALE, row * Display.SCALE
+        width = height = Display.SCALE * scale
+        centerX, centerY = x + Display.SCALE/2, y + Display.SCALE/2
+        if shape == Display.Shape.CIRCLE:
+            pygame.draw.circle(canvas, color, (centerX, centerY), Display.SCALE/2 * scale)
+        if shape == Display.Shape.SQUARE:
+            pygame.draw.rect(canvas, color, pygame.rect.Rect(centerX - width/2, centerY - height/2, width, height))
+
+    def drawItems(self, canvas: pygame.surface.Surface, state: gameState.GameState):
+        for row in range(Display.ROWS):
+            for col in range(Display.COLS):
+                pos = (row, col)
+                config = None
+
+                if state.wallAt(*pos):
+                    config = (0, 0, 150), 1, Display.Shape.SQUARE
+                if state.pelletAt(*pos):
+                    config = (100, 100, 100), 0.25, Display.Shape.CIRCLE
+                if state.superPelletAt(*pos):
+                    config = (255, 255, 255), 0.5, Display.Shape.CIRCLE
+                if state.fruitAt(*pos):
+                    config = (255, 0, 0), 0.5, Display.Shape.CIRCLE
+                
+                if config is None:
+                    continue
+
+                color, scale, shape = config
+                self.drawItem(canvas, color, pos, shape, scale)
+
+    def drawEntities(self, canvas: pygame.surface.Surface, state: gameState.GameState):
+        ghostColors = (
+            (255, 0, 0),
+            (255, 100, 100),
+            (100, 100, 255),
+            (255, 100, 0)
+        )
+
+        freightened = (0, 0, 255)
+
+        for ghost in state.ghosts:
+            color = None
+            pos = ghost.location.row, ghost.location.col
+            if ghost.isFrightened():
+                color = freightened
+            else:
+                color = ghostColors[ghost.color]
+            self.drawItem(canvas, color, pos, Display.Shape.CIRCLE, 1)
+
+        pos = state.pacmanLoc.row, state.pacmanLoc.col
+        color = (255, 255, 0)
+        self.drawItem(canvas, color, pos, Display.Shape.CIRCLE, 1)
+
+    def render(self, state):
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                pygame.quit()
+
+        self.canvas.fill((0, 0, 0))
+
+        self.drawItems(self.canvas, state)
+        self.drawEntities(self.canvas, state)
+
+        self.window.blit(self.canvas, (0, 0))
+        pygame.display.update()
+
 
 class ServerPacman(gym.Env):
-    def __init__(self):
+    metadata = {"render_modes": ["human"], "render_fps": 60}
+    def __init__(self, render_mode):
+        if render_mode == 'human':
+            self.display = Display()
 
         self.last_score = 0
 
@@ -36,9 +128,8 @@ class ServerPacman(gym.Env):
             }
         )
 
-        self.action_space = spaces.Discrete(5)
-    
-    def reset(self) -> Tuple[Any, dict]:
+        self.action_space = spaces.Discrete(5)    
+    def reset(self, *args, **kwargs) -> Tuple[Any, dict]:
         self.reset_func()
         return self._get_obs()
 
@@ -57,7 +148,7 @@ class ServerPacman(gym.Env):
         observation = self._get_obs()
         reward = self._get_reward()
         done = self.state.currLives <= 0
-        return observation, reward, done
+        return observation, reward, done,False , {}
 
     def _get_obs(self):
         self.state.update(ctypes.cast(self.obs_func(), ctypes.POINTER(ctypes.c_byte * 159)).contents)
@@ -72,7 +163,7 @@ class ServerPacman(gym.Env):
             "pink_ghost_frightened": ghosts[1].isFrightened(),
             "blue_ghost_frightened": ghosts[2].isFrightened(),
             "orange_ghost_frightened": ghosts[3].isFrightened(),
-            "cherry_on": self.state.fruitSteps > 0
+            "cherry_on": self.state.fruitSteps > 0,
         }
 
     def _get_reward(self):
@@ -80,6 +171,9 @@ class ServerPacman(gym.Env):
         reward = new_score - self.last_score
         self.last_score = new_score
         return reward
+    
+    def render(self):
+        self.display.render(self.state)
 
     def close(self):
         # Close the environment and clean up resources

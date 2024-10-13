@@ -31,3 +31,6 @@ wallArr: list[int] = [
 	0b0000_1000000000000000000000000001, # row 29
 	0b0000_1111111111111111111111111111  # row 30
 ]
+
+def get(row, col):
+    return bool(wallArr[row] & 1<<(27-col))
