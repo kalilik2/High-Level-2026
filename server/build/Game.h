@@ -76,6 +76,7 @@ extern "C" {
 
 extern __declspec(dllexport) void Reset();
 extern __declspec(dllexport) void Step(char* msg, int size);
+extern __declspec(dllexport) void Update();
 extern __declspec(dllexport) char* Obs();
 
 #ifdef __cplusplus

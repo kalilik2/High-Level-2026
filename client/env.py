@@ -97,6 +97,13 @@ class Display:
 
 
 class ServerPacman(gym.Env):
+    class Actions(enum.Enum):
+        UP=0
+        RIGHT=1
+        LEFT=2
+        DOWN=3
+        STEP=4
+
     metadata = {"render_modes": ["human"], "render_fps": 60}
     def __init__(self, render_mode):
         if render_mode == 'human':
@@ -109,6 +116,7 @@ class ServerPacman(gym.Env):
         self.dll = ctypes.WinDLL(os.path.join("..", "server", "build", "Game.dll"))
 
         self.reset_func = ctypes.WINFUNCTYPE(ctypes.c_void_p)(("Reset", self.dll),)
+        self.update_func = ctypes.WINFUNCTYPE(ctypes.c_void_p)(("Update", self.dll),)
         self.step_func = ctypes.WINFUNCTYPE(ctypes.c_void_p, ctypes.POINTER(ctypes.c_byte), ctypes.c_int)(("Step", self.dll),)
         self.obs_func = ctypes.WINFUNCTYPE(ctypes.POINTER(ctypes.c_byte))(("Obs", self.dll),)
 
@@ -140,11 +148,24 @@ class ServerPacman(gym.Env):
         #     self.client.connection.send(server_message)
         
         # Wait for a response from the server
-        message = b"a"
-        byte_data = (ctypes.c_byte * len(message))
-        byte_pointer = byte_data(*message)
+        if action == ServerPacman.Actions.STEP.value:
+            self.update_func()
+        else:
+            message = None
+            if action == ServerPacman.Actions.UP.value:
+                message = b"w"
+            if action == ServerPacman.Actions.LEFT.value:
+                message = b"a"
+            if action == ServerPacman.Actions.RIGHT.value:
+                message = b"d"
+            if action == ServerPacman.Actions.DOWN.value:
+                message = b"s"
 
-        self.step_func(byte_pointer, len(message))
+            byte_data = (ctypes.c_byte * len(message))
+            byte_pointer = byte_data(*message)
+
+            self.step_func(byte_pointer, len(message))
+
         observation = self._get_obs()
         reward = self._get_reward()
         done = self.state.currLives <= 0

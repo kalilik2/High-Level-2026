@@ -40,6 +40,11 @@ func Step(msg *C.char, size C.int) {
 	ge.StepGame(message)
 }
 
+//export Update
+func Update() {
+	ge.Update()
+}
+
 //export Obs
 func Obs() *C.char {
 	return C.CString(string(ge.Obs()))

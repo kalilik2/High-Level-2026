@@ -62,6 +62,11 @@ func (ge *GameEngine) Obs() []byte {
 	return ge.outputBuf[:ge.serLen]
 }
 
+func (ge *GameEngine) Update() {
+	ge.state.updateAllGhosts()
+	ge.state.planAllGhosts()
+}
+
 func (ge *GameEngine) StepGame(msg []byte) {
 	/*
 		If the game did not just tick, we know it was paused, so we can skip
@@ -70,7 +75,6 @@ func (ge *GameEngine) StepGame(msg []byte) {
 	/* STEP 1: Update the ghost positions if necessary */
 
 	// Update all ghosts at once
-	ge.state.updateAllGhosts()
 
 	// Try to respawn Pacman (if it is at an empty location)
 	ge.state.tryRespawnPacman()
@@ -93,7 +97,6 @@ func (ge *GameEngine) StepGame(msg []byte) {
 	/* STEP 2: Start planning the next ghost moves if an update happened */
 
 	// Plan the next ghost moves
-	ge.state.planAllGhosts()
 
 	/* STEP 3: Serialize the current game state to the output buffer */
 
