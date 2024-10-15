@@ -6,6 +6,7 @@ import numpy as np
 import os
 import gameState
 import typing
+import math
 
 import ctypes
 import pygame
@@ -137,9 +138,50 @@ class ServerPacman(gym.Env):
         )
 
         self.action_space = spaces.Discrete(5)    
+
+        # Motion constants
+        self.max_vel = 3 # 3 blocks per second, placeholder
+        self.max_accel = 1 # 1 block per second per second, placeholder
+
+
     def reset(self, *args, **kwargs) -> Tuple[Any, dict]:
         self.reset_func()
         return self._get_obs()
+
+    def motion_profile(self,start:int,end:int,pos:int) -> float:
+        """Receives the start position, end position, and the desired position. Outputs the real time when the bot arrives at that position"""
+        # See the Pacbot Potential RL Model Discussion google doc, simulation requirement section for more information about the equations used
+        # Most of these are just newton's motion equations
+        if(pos > end or pos < start):
+            raise RuntimeError("position out of range")
+
+        length = end - start
+
+        if(length <= self.max_vel**2 / self.max_accel):
+            # triangular profile because the distance is too short
+            if(pos <= length / 2):
+                return math.sqrt((2*pos) / self.max_accel)
+            half_t = math.sqrt(length / self.max_accel)
+            # pos = (end+start)/2 + vt - 1/2at^2, -1/2at^2 + vt + ((end+start)/2 - pos) = 0, 1/2at^2 - vt + (pos - (end+start)/2) = 0
+            remaining_t = self.max_vel - math.sqrt(self.max_vel**2 - 4*(0.5)*self.max_accel*(pos - (end+start)/2)) / self.max_accel
+            return half_t + remaining_t
+        
+        # trapezoidal motion profile
+        if pos <= 0.5 * self.max_vel**2 / self.max_accel:
+            return math.sqrt((2*pos) / self.max_accel)
+        if pos <= length - 0.5 * self.max_vel**2 / self.max_accel:
+            init_t = self.max_vel / self.max_accel
+            remaining_t = (pos - 0.5 * self.max_vel**2 / self.max_accel) / self.max_vel
+            return init_t + remaining_t
+        
+        init_t = self.max_vel / self.max_accel
+        const_vel_t = (length - self.max_vel**2 / self.max_accel) / self.max_vel
+        remaining_t = self.max_vel - math.sqrt(self.max_vel**2 - 4*(0.5)*self.max_accel*(pos - (length - 0.5*self.max_vel**2 / self.max_accel))) / self.max_accel
+
+        return init_t+const_vel_t+remaining_t
+
+            
+
 
     def step(self, action: Any) -> Tuple[Any | float | bool | dict]:
         # Take an action and return the result
@@ -199,3 +241,8 @@ class ServerPacman(gym.Env):
     def close(self):
         # Close the environment and clean up resources
         self.reset_func()
+
+if __name__ == "__main__":
+    pac = ServerPacman("human")
+    for i in range(16):
+        print(pac.motion_profile(0,15,i))
