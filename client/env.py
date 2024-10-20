@@ -7,6 +7,7 @@ import os
 import gameState
 import typing
 import math
+import matplotlib.pyplot as plt
 
 import ctypes
 import pygame
@@ -158,12 +159,13 @@ class ServerPacman(gym.Env):
         length = end - start
 
         if(length <= self.max_vel**2 / self.max_accel):
+            v_cap = math.sqrt(length*self.max_accel)
             # triangular profile because the distance is too short
             if(pos <= length / 2):
                 return math.sqrt((2*pos) / self.max_accel)
             half_t = math.sqrt(length / self.max_accel)
             # pos = (end+start)/2 + vt - 1/2at^2, -1/2at^2 + vt + ((end+start)/2 - pos) = 0, 1/2at^2 - vt + (pos - (end+start)/2) = 0
-            remaining_t = self.max_vel - math.sqrt(self.max_vel**2 - 4*(0.5)*self.max_accel*(pos - (end+start)/2)) / self.max_accel
+            remaining_t = v_cap - math.sqrt(v_cap**2 - 4*(0.5)*self.max_accel*(pos - (end+start)/2)) / self.max_accel
             return half_t + remaining_t
         
         # trapezoidal motion profile
@@ -244,5 +246,8 @@ class ServerPacman(gym.Env):
 
 if __name__ == "__main__":
     pac = ServerPacman("human")
+    time_list = []
     for i in range(16):
-        print(pac.motion_profile(0,15,i))
+        time_list.append(pac.motion_profile(0,15,i))
+    plt.scatter(time_list,[i for i in range(16)])
+    plt.show()
