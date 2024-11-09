@@ -71,7 +71,8 @@ def astars(grid, start, target, max_dist=float("inf")):
                 next_loc not in visited and len(new_path) <= max_dist):
                 
                 visited.add(next_loc)
-                priority = cost + 1 + heuristic(next_loc, target)
+                priority = cost + heuristic(next_loc, loc)
+                # priority = cost + 1 # heuristic(next_loc, loc) is just 1
                 heapq.heappush(queue, (priority, next_loc, new_path))
 
     return None
