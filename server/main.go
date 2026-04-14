@@ -5,8 +5,88 @@ import (
 	"fmt"
 	"log"
 	"pacbot_server/game"
+	"time"
 )
 import "unsafe"
+
+import (
+	"net/http"
+    "github.com/gorilla/websocket"
+)
+
+var upgrader = websocket.Upgrader{
+		CheckOrigin: func(r *http.Request) bool { return true },
+}
+
+func handler(w http.ResponseWriter, r *http.Request) {
+    conn, err := upgrader.Upgrade(w, r, nil)
+    if err != nil {
+        log.Println("Upgrade error:", err)
+        return
+    }
+    defer conn.Close()
+
+    fmt.Println("Python Bot Connected!")
+    Reset()
+
+    // Wait and Force an update to fill the buffer
+    time.Sleep(500 * time.Millisecond)
+    Update() 
+
+    // Loop until we get a valid first state
+    var firstState string
+    for i := 0; i < 10; i++ {
+        firstState = C.GoString(Obs())
+        if len(firstState) >= 152 {
+            break
+        }
+        time.Sleep(100 * time.Millisecond)
+        Update()
+    }
+
+    conn.WriteMessage(websocket.TextMessage, []byte(firstState))
+    fmt.Printf("First state sent (%d bytes)\n", len(firstState))
+
+    moveChan := make(chan []byte)
+    go func() {
+        for {
+            _, message, err := conn.ReadMessage()
+            if err != nil {
+                return
+            }
+            moveChan <- message
+        }
+    }()
+
+    ticker := time.NewTicker(100 * time.Millisecond) 
+    defer ticker.Stop()
+
+    for range ticker.C {
+        select {
+        case move := <-moveChan:
+            if ge != nil {
+                ge.StepGame(move)
+            }
+        default:
+        }
+
+        Update()
+
+        cState := Obs()
+        state := C.GoString(cState)
+        
+        // ONLY send if we actually have the full state
+        if len(state) >= 152 {
+            err = conn.WriteMessage(websocket.TextMessage, []byte(state))
+            if err != nil {
+                break
+            }
+        } else {
+            // Debug: See why it's failing
+            fmt.Printf("State too small: %d bytes\n", len(state))
+        }
+    }
+}
 
 var ge *game.GameEngine
 
@@ -51,5 +131,7 @@ func Obs() *C.char {
 }
 
 func main() {
-
+	http.HandleFunc("/", handler)
+	fmt.Println("Server starting on :3002...")
+	log.Fatal(http.ListenAndServe(":3002", nil))
 }
