@@ -16,6 +16,12 @@ class ServerPacman(gym.Env):
         self.last_score = 0
 
         self.client = PacmanClient('ws://localhost:3002')
+        try:
+            self.loop = asyncio.get_event_loop()
+        except RuntimeError:
+            self.loop = asyncio.new_event_loop()
+            asyncio.set_event_loop(self.loop)
+            
         self.loop = asyncio.get_event_loop()
         self.loop.run_until_complete(self.client.connect())
 

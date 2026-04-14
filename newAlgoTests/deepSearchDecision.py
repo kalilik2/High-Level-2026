@@ -40,7 +40,7 @@ class DeepDecisionModule:
         self.state = state
         #self.sock = socket.socket()
         #self.sock.connect(("192.168.0.100",1337))
-        self.depth = 6
+        self.depth = 2
 
     def set_connection(self, connection: ClientConnection):
         self.connection = connection
@@ -59,17 +59,21 @@ class DeepDecisionModule:
                 return Directions.LEFT
 
     def _update_game_state(self):
-        message = self.connection.recv()
+        try:
+            message = self.connection.recv()
+            if not message:
+                return
 
-        # Convert the message to bytes, if necessary
-        messageBytes: bytes
-        if isinstance(message, bytes):
-            messageBytes = message # type: ignore
-        else:
-            messageBytes = message.encode('ascii') # type: ignore
+            if isinstance(message, str):
+                messageBytes = message.encode('ascii')
+            else:
+                messageBytes = message
 
-        # Update the state, given this message from the server
-        self.state.update(messageBytes,True)
+            if len(messageBytes) >= 152:
+                self.state.update(messageBytes, True)
+            # Remove the print(0 bytes) to keep the terminal clean
+        except Exception as e:
+            print(f"Recv error: {e}")
 
     def _send_command_message_to_target(self, direction):
         self.state.queueAction(2,direction)
@@ -158,7 +162,7 @@ class DeepDecisionModule:
     def tick(self):
         if self.state.gameMode == GameModes.PAUSED:
                 
-            #self.sock.send(b'p')
+            self.connection.send(b'p')
             print("game paused")
             if self.state.numPellets() == 244:
                 self.grid = copy.deepcopy(grid)
@@ -235,3 +239,31 @@ class DeepDecisionModule:
 			#Free up the event loop
             
             await asyncio.sleep(0.1)
+if __name__ == "__main__":
+    # 1. Setup the state and module
+    state = GameState()
+    module = DeepDecisionModule(state)
+
+    # 2. Start the connection
+    # Assuming your server is on localhost:3002
+    from websockets.sync.client import connect
+    
+    with connect("ws://localhost:3002") as websocket:
+        module.set_connection(websocket)
+        
+        print("Connected! Starting decision loop...")
+        while True:
+            # 1. Get state from Go
+            module._update_game_state()
+            
+            # 2. Run the AI brain
+            module.tick()
+            
+            # 3. PRINT PROGRESS (So you know it's working)
+            print(f"Connected! Score: {state.currScore} | Mode: {state.gameMode}")
+
+            # 4. SEND MOVES TO GO
+            while state.writeServerBuf:
+                action_obj = state.writeServerBuf.popleft()
+                # Assuming getBytes() returns the byte command the Go server expects
+                websocket.send(action_obj.getBytes())
